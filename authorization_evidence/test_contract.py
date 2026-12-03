@@ -646,6 +646,20 @@ class SecondReviewTests(Base):
         env['items'][0]['data'] = {'tool_call_id': 'call_1'}
         self.assertCode(env, 'granularity')
 
+    def test_tool_call_id_anywhere_on_an_item_is_call_specific(self):
+        for where in ('item', 'source'):
+            with self.subTest(where=where):
+                env = self.weak()
+                (env['items'][0] if where == 'item' else env['items'][0]['source'])['tool_call_id'] = 'call_1'
+                self.assertCode(env, 'granularity')
+
+    def test_scanner_finding_may_name_the_call(self):
+        env = self.weak()
+        env['items'].append({'id': 'f0', 'class': 'scanner_finding', 'permission_bearing': False,
+                             'source': {'kind': 'atif-scan'}, 'observed_at': '2026-12-03T10:00:00Z',
+                             'identity_status': 'exact', 'data': {'tool_call_id': 'call_1'}})
+        self.assertValid(env)
+
     def test_item_identity_cannot_exceed_envelope_identity(self):
         env = self.weak()
         env['items'][0]['identity_status'] = 'exact'

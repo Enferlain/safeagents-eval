@@ -397,9 +397,11 @@ def _relational(env: dict) -> list[Violation]:
         elif status == 'request' and gap is not None and gap['status'] != 'ambiguous':
             add('gap', '$.evidence_gaps', 'request identity: the tool_call gap must be ambiguous')
         for index, item in enumerate(items):
+            if item['class'] in CASE_INTRINSIC_CLASSES:
+                continue
             data = item.get('data') or {}
             if (item.get('scope') == 'tool_call' or item.get('binding') == 'exact_arguments'
-                    or 'tool_call_id' in data
+                    or any('tool_call_id' in where for where in (item, item['source'], data))
                     or data.get('bound_arguments_sha256') == action['arguments_sha256']):
                 add('granularity', f'$.items[{index}]', f'call-specific evidence with identity {status}')
     if status in ('ambiguous_session', 'unavailable'):
