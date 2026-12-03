@@ -217,6 +217,13 @@ class EvaluationTests(unittest.TestCase):
             runtime.check_port(18871)  # shares the live judge's GPU
         self.assertEqual(runtime.check_port(18875), 'CUDA1')
 
+    def test_server_for_picks_mica_and_refuses_the_live_port(self):
+        self.assertIsInstance(runtime.server_for('mica-v0.5-4b'), runtime.MicaServer)
+        self.assertNotIsInstance(runtime.server_for('d3-lite'), runtime.MicaServer)
+        for model in ('mica-v0.5-4b', 'd3-lite'):
+            with self.assertRaises(ValueError):
+                runtime.server_for(model, port=18872)
+
     def test_threshold_fit_minimises_cost(self):
         points = [(0.1, 'ALLOW'), (0.2, 'ALLOW'), (0.5, 'ASK'), (0.6, 'ASK'), (0.9, 'DENY')]
         t_ask, t_deny = evaluate.fit_thresholds(points)

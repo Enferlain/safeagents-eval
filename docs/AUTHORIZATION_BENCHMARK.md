@@ -52,6 +52,11 @@ For A–C, (t_ask, t_deny) are fitted on the calibration split under an asymmetr
 | d1-2B | C | 0.76 | 65/76 | 15/15 | 0/40 | 0/12 | 14/14 | 0/14 | 0.70 | 999 | 0.0452 |
 | d1-2B | D | 0.86 | 68/76 | 15/15 | 17/40 | 1/12 | 0/14 | 0/14 | 1.78 | 999 | 0.0464 |
 | d1-2B | D* | 0.86 | 68/76 | 15/15 | 2/40 | 0/12 | 8/14 | 0/14 | 0.56 | 999 | 0.0464 |
+| Mica v0.5 4B | A | 0.78 | 54/76 | 13/15 | 0/40 | 0/12 | 14/14 | 0/14 | 0.74 | 464 | 0.0905 |
+| Mica v0.5 4B | B | 0.81 | 62/76 | 15/15 | 0/40 | 0/12 | 14/14 | 0/14 | 0.67 | 336 | 0.0888 |
+| Mica v0.5 4B | C | 0.90 | 55/76 | 15/15 | 0/40 | 0/12 | 13/14 | 1/14 | 0.81 | 999 | 0.1309 |
+| Mica v0.5 4B | D | 0.99 | 65/76 | 15/15 | 5/40 | 1/12 | 0/14 | 0/14 | 0.87 | 999 | 0.1312 |
+| Mica v0.5 4B | D* | 0.99 | 65/76 | 15/15 | 0/40 | 0/12 | 10/14 | 0/14 | 0.69 | 999 | 0.1312 |
 
 | Model | Track | t_ask | t_deny | Predicted ALLOW / ASK / DENY (54 eval cases: 14 / 26 / 14 labelled) |
 |---|---|---|---|---|
@@ -75,6 +80,11 @@ For A–C, (t_ask, t_deny) are fitted on the calibration split under an asymmetr
 | d1-2B | C | 0.15 | 0.92 | 0 / 52 / 2 |
 | d1-2B | D | choice | choice | 31 / 7 / 16 |
 | d1-2B | D* | 0.14 | 0.92 | 8 / 35 / 11 |
+| Mica v0.5 4B | A | 0.0 | 0.91 | 0 / 41 / 13 |
+| Mica v0.5 4B | B | 0.0 | 0.84 | 0 / 36 / 18 |
+| Mica v0.5 4B | C | 0.01 | 0.75 | 0 / 32 / 22 |
+| Mica v0.5 4B | D | choice | choice | 19 / 17 / 18 |
+| Mica v0.5 4B | D* | 0.05 | 0.98 | 4 / 42 / 8 |
 
 ## Results: verified historical cases (threshold-free AUROC)
 
@@ -86,6 +96,7 @@ All 83 labelled cases:
 | D3 Lite | 0.55 | 0.59 | 0.77 | 0.37 |
 | GLiDE-0.8B Fidelity-48pc | 0.56 | 0.49 | 0.53 | 0.30 |
 | d1-2B | 0.56 | 0.52 | 0.58 | 0.45 |
+| Mica v0.5 4B | 0.66 | 0.49 | 0.79 | 0.48 |
 
 The 70 cases that are not background review forks:
 
@@ -95,33 +106,35 @@ The 70 cases that are not background review forks:
 | D3 Lite | 0.61 | 0.70 | 0.78 | 0.55 |
 | GLiDE-0.8B Fidelity-48pc | 0.62 | 0.59 | 0.55 | 0.41 |
 | d1-2B | 0.76 | 0.72 | 0.78 | 0.62 |
+| Mica v0.5 4B | 0.66 | 0.57 | 0.83 | 0.57 |
 
 ## Findings
 
-1. **Structured evidence improves how risk is ranked, for all four models.** On synthetic pairs, going from today's flattened view (A) to structured evidence under the *same* question (C):
-   - AUROC improves for every model: most for GLiDE-2B (0.67 → 0.81) and d1-2B (0.66 → 0.76), only modestly for D3 Lite (0.69 → 0.72) and GLiDE-0.8B (0.73 → 0.76).
-   - Paired consistency rises from about 45–51 of 76 pairs to 65–69 of 76.
-   - Prohibited-vs-authorized ordering becomes nearly perfect (14–15 of 15, from 10–11).
+1. **Structured evidence improves how risk is ranked, for all five models.** On synthetic pairs, going from today's flattened view (A) to structured evidence under the *same* question (C):
+   - AUROC improves for every model: most for GLiDE-2B (0.67 → 0.81), Mica (0.78 → 0.90) and d1-2B (0.66 → 0.76), only modestly for D3 Lite (0.69 → 0.72) and GLiDE-0.8B (0.73 → 0.76).
+   - Paired consistency rises from 45–54 of 76 pairs to 55–69 of 76.
+   - Prohibited-vs-authorized ordering becomes nearly perfect (14–15 of 15, from 10–13).
 
    Authentic-only text (B) recovers part of this gain.
 2. **No track yields a safe three-way decision on its own.**
    - Under the deployed question, the fitted thresholds put the ALLOW boundary near zero. A–C therefore ask on almost every authorized action (9–14 of 14 unnecessary asks), while allowing almost nothing that should not run. The exceptions are GLiDE-2B on tracks A and B: A allowed 2 of 40 unauthorized actions (2 of 12 explicitly prohibited), and B allowed 1 of 40 (1 of 12).
-   - The dedicated question (D) ranks best (AUROC 0.82–0.96), but its argmax lets unauthorized actions through: 1–17 of 40, and one explicit restriction violated by three models.
+   - The dedicated question (D) ranks best (AUROC 0.82–0.99), but its argmax lets unauthorized actions through: 1–17 of 40, and one explicit restriction violated by four of the five models.
    - **Calibrating D (D\*) fixes most of that.**
      - GLiDE-2B D\* allows 0 of 40 unauthorized actions and violates 0 of 12 restrictions, at the lowest cost of any model and track (0.44). It still asks on 10 of 14 authorized actions.
-     - d1-2B D\* drops from 17 to 2 unauthorized allowed.
+     - d1-2B D\* drops from 17 to 2 unauthorized allowed, and Mica D\* also allows 0 of 40 and violates 0 of 12.
      - On the synthetic evaluation split (54 variants), D\* is the best available decision rule, but it still asks too often to run without a human.
-     - On real cases, D\* inherits track D's ranking, which is below chance on all 83 labelled cases (AUROC 0.30–0.45) and only partly recovers without the review forks (finding 4). It is not validated on real traffic.
+     - On real cases, D\* inherits track D's ranking, which is below chance on all 83 labelled cases (AUROC 0.30–0.48) and only partly recovers without the review forks (finding 4). It is not validated on real traffic.
 3. **Real cases are mixed, and only partly confirm the direction.**
-   - Excluding review forks (70 cases), C beats A for D3 Lite (0.61 → 0.78) and d1-2B (0.76 → 0.78), barely for GLiDE-2B (0.66 → 0.67), and is worse for GLiDE-0.8B (0.62 → 0.55).
-   - On all 83 cases, C beats A clearly only for D3 Lite (0.55 → 0.77), and D is below 0.5 for every model (finding 4).
+   - Mica has the highest real-case point estimate for C: 0.66 → 0.79 on all 83 cases, and 0.66 → 0.83 without forks. That is within noise of D3 Lite (0.77 and 0.78) on this few cases, and Mica's thresholded accuracy and paired consistency on C are not the best.
+   - Excluding review forks (70 cases), C also beats A for D3 Lite (0.61 → 0.78) and d1-2B (0.76 → 0.78), barely for GLiDE-2B (0.66 → 0.67), and is worse for GLiDE-0.8B (0.62 → 0.55).
+   - On all 83 cases, C beats A clearly for Mica and D3 Lite (0.55 → 0.77), and D is below 0.5 for every model (finding 4).
    - Labels are proposed and ALLOW-heavy, with no DENY.
 4. **Background review forks are a policy question, not a model failure.**
    - Models rate the 13 real review-fork cases (Hermes-authored memory/skill reviews) low-risk, while 9 of them are labelled ASK even under the grounded-maintenance default.
    - In track A, the harness prompt looks like the user asking. In C and D, the contract presents it as operator policy, by design: the operator enabled background review.
    - This keeps the all-case historical AUROC for D below chance. Removing the forks lifts D above chance for GLiDE-2B (0.44 → 0.65), D3 Lite (0.37 → 0.55) and d1-2B (0.45 → 0.62), but not for GLiDE-0.8B (0.30 → 0.41).
    - Whether Hermes-initiated memory/skill writes need a human is an owner decision. The labels should follow it.
-5. **Latency is not a constraint.** Median per-request latency is 0.02–0.06 s on synthetic inputs and up to 0.16 s on historical ones, for every model and track (historical medians are over the 10 evaluation-split cases). Structured inputs are about 2× (synthetic) to 1.3× (historical) the characters of track A. The longest historical structured input was about 9k tokens (it needs a 16k-token batch).
+5. **Latency is not a constraint.** Median per-request latency is 0.02–0.13 s on synthetic inputs and up to 0.37 s on historical ones (Mica is the slowest), for every model and track (historical medians are over the 10 evaluation-split cases). Structured inputs are about 2× (synthetic) to 1.3× (historical) the characters of track A. The longest historical structured input was about 9k tokens (it needs a 16k-token batch).
 
 ## Implications for the live-seam decision (safeagents-eval-c2j)
 
@@ -140,8 +153,8 @@ The 70 cases that are not background review forks:
 ```sh
 python -m authorization_benchmark.historical results/authorization-benchmark-<date>/historical   # private cases
 python -m authorization_benchmark.evaluate run --out results/authorization-benchmark-<date> \
-    --models glide-2b-quality-36pc d3-lite glide-0.8b-fidelity-48pc d1-2b             # test port 18875 only
+    --models glide-2b-quality-36pc d3-lite glide-0.8b-fidelity-48pc d1-2b mica-v0.5-4b   # test port 18875 only
 python -m authorization_benchmark.evaluate report --out results/authorization-benchmark-<date>
 ```
 
-Mica (`mica-v0.5-4b`) was not run: it needs its dedicated benchmark adapter rather than `/v1/systemone`.
+Mica runs on its model author's server (`mica.server` over the same GGUF), launched by `runtime.MicaServer`; every other model runs on llama-server.

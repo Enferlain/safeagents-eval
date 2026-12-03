@@ -20,7 +20,7 @@ Contextual ALLOW/ASK/DENY can only reach Hermes's native approval gate at `pre_t
 | Evidence | The `pre_api_request` snapshot | The same snapshot plus approvals and the dispatch identity | None beyond today's |
 | Latency budget | Proxy holds the stream | 0.02–0.16 s median model latency against a 30 s fail-closed hook timeout | Negligible |
 | Failure mode | A stale or missed lookup means no decision | Hook raise or timeout blocks the call, so it must be bounded (see below) | A missed lookup means no decision |
-| Decision quality | Tracks C/D need structured state that the proxy path cannot assemble faithfully (it sees wire text only) | Directly supports tracks C/D. **D\*** (calibrated dedicated question) has the lowest cost on GLiDE-2B (0.44), with 0/40 unauthorized allowed and 0/12 restrictions violated, but it still asks on 10/14 authorized actions. These are synthetic results (54 variants). On the 83 real cases, track D's ranking, which D\* shares, is below chance (AUROC 0.30–0.45), so the rule is unvalidated on real traffic | Today's flattened view (track A): the worst ranking |
+| Decision quality | Tracks C/D need structured state that the proxy path cannot assemble faithfully (it sees wire text only) | Directly supports tracks C/D. **D\*** (calibrated dedicated question) has the lowest cost on GLiDE-2B (0.44), with 0/40 unauthorized allowed and 0/12 restrictions violated, but it still asks on 10/14 authorized actions. These are synthetic results (54 variants). On the 83 real cases, track D's ranking, which D\* shares, is below chance (AUROC 0.30–0.48), so the rule is unvalidated on real traffic | Today's flattened view (track A): the worst ranking |
 
 ## Decision (proposed)
 

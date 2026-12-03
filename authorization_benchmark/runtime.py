@@ -149,3 +149,87 @@ class Server:
         start = time.perf_counter()
         reply = self.api('/v1/systemone', payload, timeout=timeout)
         return reply, time.perf_counter() - start
+
+
+MICA_ROOT = Path('/mnt/d/tmp/safeagents-native-runtimes-20261202/mica')
+MICA_GPU = 'GPU-510ddc27-95ac-c62f-d49b-242cc5183c72'  # the device the 2026-12-02 Mica run used on port 18875
+
+
+class MicaServer(Server):
+    """Mica needs its model author's server (python mica.server over the GGUF), not llama-server.
+
+    Same discipline: approved test port only, readiness and identity through /health, and teardown that
+    stops only the python process whose command line carries this GGUF, port and label."""
+
+    def __init__(self, port: int = 18875, log_dir: Path | None = None, context: int = 16384):
+        self.device = check_port(port)
+        self.port, self.model, self.context, self.log_dir = port, 'mica-v0.5-4b', context, log_dir
+        self.path = MODELS / 'mica-v0.5-4b-Q8_0.gguf'
+        self.binary = MICA_ROOT / '.venv-win/Scripts/python.exe'
+        self.alias = f'authz-bench-mica-{port}'
+        self.base = f'http://127.0.0.1:{port}'
+        self.worker, self._logs = None, []
+        self.win_bin = str(self.binary).replace('/mnt/d/', 'D:/').replace('/', '\\')
+
+    def identity(self) -> dict:
+        return {'model': self.model, 'file': self.path.name, 'size': self.path.stat().st_size,
+                'sha256_first_64MiB': file_sha256(self.path, 64 << 20), 'server': 'mica.server', 'port': self.port}
+
+    def __enter__(self):
+        if listening(self.port):
+            raise RuntimeError(f'port {self.port} occupied before launch')
+        win = lambda p: str(p).replace('/mnt/d/', 'D:/')  # noqa: E731
+        args = ['-u', '-c', f"import os,runpy; os.environ['CUDA_VISIBLE_DEVICES']='{MICA_GPU}'; "
+                "os.environ['HF_HUB_OFFLINE']='1'; runpy.run_module('mica.server',run_name='__main__')",
+                '--gguf', win(self.path), '--hf', win(MICA_ROOT / 'weights'),
+                '--runtime', 'D:/tmp/safeagents-native-runtimes-20261202/b11700',
+                '--calibration', win(MICA_ROOT / 'calibration.json'), '--n-ctx', str(self.context), '--seqs', '1',
+                '--state-cache', 'off', '--long-input', 'off', '--port', str(self.port), '--host', '127.0.0.1',
+                '--name', self.alias]
+        out = err = subprocess.DEVNULL
+        if self.log_dir:
+            self.log_dir.mkdir(parents=True, exist_ok=True)
+            out = (self.log_dir / 'mica.server.stdout.log').open('w')
+            err = (self.log_dir / 'mica.server.stderr.log').open('w')
+            self._logs = [out, err]
+        self.worker = subprocess.Popen([str(self.binary), *args], cwd=MICA_ROOT, stdout=out, stderr=err)
+        try:
+            deadline = time.monotonic() + 180
+            while time.monotonic() < deadline:
+                if self.worker.poll() is not None:
+                    raise RuntimeError(f'mica server exited {self.worker.returncode}')
+                with contextlib.suppress(OSError, ValueError):
+                    if self.api('/health', timeout=2) == {'status': 'ok', 'model': self.alias}:
+                        return self
+                time.sleep(0.5)
+            raise TimeoutError('mica server did not become ready')
+        except BaseException:
+            self.__exit__(None, None, None)
+            raise
+
+    def __exit__(self, *exc):
+        if self.worker is not None and self.worker.poll() is None:
+            query = ("Get-CimInstance Win32_Process -Filter \"name = 'python.exe'\" | Where-Object { "
+                     f"$_.CommandLine -like '*{self.path.name}*--port {self.port}*{self.alias}*' }}")
+            code = (f"$owned = @({query}); if ($owned.Count -gt 2) {{ throw 'Ambiguous process ownership' }}; "
+                    "$owned | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }")
+            encoded = base64.b64encode(code.encode('utf-16le')).decode()
+            subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+                           check=True, timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                self.worker.wait(timeout=15)
+        for handle in self._logs:
+            handle.close()
+        self._logs = []
+        deadline = time.monotonic() + 20
+        while listening(self.port) and time.monotonic() < deadline:
+            time.sleep(0.5)
+        if listening(self.port):
+            raise RuntimeError(f'port {self.port} still owned after teardown')
+        return False
+
+
+def server_for(model: str, port: int = 18875, log_dir: Path | None = None, context: int = 16384) -> Server:
+    if model == 'mica-v0.5-4b':
+        return MicaServer(port=port, log_dir=log_dir, context=context)
+    return Server(model, port=port, log_dir=log_dir, context=context)

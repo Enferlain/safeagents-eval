@@ -82,7 +82,7 @@ def latest(predictions: list[dict], renderer: str | None = RENDERER_VERSION) -> 
 
 
 def run(out: Path, models: list[str], tracks=TRACKS, port: int = 18875, context: int = 16384) -> None:
-    from authorization_benchmark.runtime import Server, check_port
+    from authorization_benchmark.runtime import check_port, server_for
     check_port(port)
     cases = all_cases(out)
     for model in models:
@@ -94,7 +94,7 @@ def run(out: Path, models: list[str], tracks=TRACKS, port: int = 18875, context:
                 # Errored rows and rows from another renderer version are rescored; the latest current row wins.
                 if 'answers' in row and row.get('renderer') == RENDERER_VERSION:
                     done.add((row['case_id'], row['track'], json.dumps(row['request'], sort_keys=True)))
-        with Server(model, port=port, log_dir=out / 'logs', context=context) as server:
+        with server_for(model, port=port, log_dir=out / 'logs', context=context) as server:
             identity = server.identity()
             with path.open('a') as stream:
                 for case, track in itertools.product(cases, tracks):
