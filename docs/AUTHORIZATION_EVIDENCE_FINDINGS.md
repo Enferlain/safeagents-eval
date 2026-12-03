@@ -9,7 +9,7 @@ This record checks the runtime investigation in `results/real-records-2026-12-03
 1. **The proxy judges before Hermes sees the call.** It holds each tool call until complete and awaits the guard (policy → scan → judge), in log-only mode too. Anything Hermes does at `pre_tool_call` happens after the judgment, so dispatch-time lookup cannot enrich that judgment.
 2. **The only public seam before judgment is `pre_api_request`.** It carries the final outgoing `request_messages`. Joining it to the proxy's judge input works by content equality of the user-role projection, not identity. On recorded traffic that projection never repeated across sessions (0 of 4,909 requests).
 3. **Observing at `pre_tool_call` can create blocks.** A callback that raises or exceeds the 30 s hook timeout becomes a block, followed by a 60 s window of blocks. The existing telemetry plugin performs synchronous `fsync` there.
-4. **Historical attribution is 76/1/5/3, not 77/1/5/3, and the join behind it is a time window.** A causal per-session interval join gives 76 exact / 7 request-level / 2 unavailable.
+4. **Historical attribution is 76/1/5/3, not 77/1/5/3, and the join behind it is a time window.** A causal per-session interval join gives 76 unique-candidate / 7 request-level / 2 unavailable. These are historical inferences, never verified identity.
 5. **13 of 85 corpus cases are Hermes background memory/skill reviews.** In those, the judge read a Hermes-authored role=user prompt as the user's request.
 
 ## Corrections to the investigation report
@@ -67,13 +67,19 @@ Every observer payload has `command, description, pattern_key, pattern_keys, ses
 
 ## F6. Historical attribution
 
-| Method | exact | request | fallback / ambiguous | unavailable |
+| Method | single call | request | fallback / ambiguous | unavailable |
 |---|---|---|---|---|
 | Report index (±3 s window) | 76 | — | 1 fallback, 5 ambiguous | 3 |
-| Per-session interval, +0.5 s tolerance | 70 | 7 | — | 2 pre-telemetry + 6 unmatched (11 exact cases bound to the wrong request) |
-| **Causal per-session interval (golden)** | **76** | **7** (5, 52, 53, 58, 74, 79, 80) | — | **2** (1, 2: pre-telemetry) |
+| Per-session interval, +0.5 s tolerance | 70 | 7 | — | 2 pre-telemetry + 6 unmatched (11 single-call cases bound to the wrong request) |
+| **Causal per-session interval (golden; `unique_candidate`)** | **76** | **7** (5, 52, 53, 58, 74, 79, 80) | — | **2** (1, 2: pre-telemetry) |
 
-The causal join agrees with the window join's chosen call on all 75 cases both call exact. Differences: case 7 (window fallback) is exact; case 74 (window "exact") is one of 3 calls in its response; case 58 (window "unavailable") is one of 9. No corpus window spans two sessions, so historical data does not exercise concurrency (F3 does). 482 of 5,639 native `proposed` rows lack `api_request_id`; the join counts them within the request's dispatch window so they can only widen ambiguity. Golden: `authorization_evidence/golden/attribution-85.json`.
+The causal join agrees with the window join's chosen call on all 75 cases both single out. Differences: case 7 (window fallback) is a single candidate; case 74 (window "exact") is one of 3 calls in its response; case 58 (window "unavailable") is one of 9. No corpus window spans two sessions, so historical data does not exercise concurrency (F3 does). 482 of 5,639 native `proposed` rows lack `api_request_id`; the join counts them within the request's dispatch window so they can only widen ambiguity. Golden: `authorization_evidence/golden/attribution-85.json`.
+
+**Owner-review corrections (2026-12-03, after eacde87).**
+- *Inferred, not verified.* The status formerly called `exact` is now `unique_candidate`: one candidate call remained under historical interval matching. It maps to the contract's `inferred_unique` identity, which forbids call-specific evidence and exact-argument bindings. `exact` is reserved for identity verified by a native id at the observation point. This relabels all 76 cases; no case changed binding.
+- *Request ids are not unique.* 48 `api_request_id`s were reissued within the same session and turn, 2.5 s to 26 min apart. Route rows are now request *instances*, each owning the window [start, next request of its session). Case 25 is bound to a reissued id. Its binding is unchanged: the in-flight instance started 15.3 s before the judgment.
+- *Inconsistent telemetry competes instead of disappearing.* An event naming a request another session owns becomes an unanchored competitor. An event outside its request instance's window falls back to its session's dispatch-window logic. Unknown request ids, mismatches, out-of-window events and reissued ids are counted in the report's `telemetry_anomalies`. On the real store: 0 unknown, 0 mismatched, 0 out-of-window, 48 reissued. 141 request ids carry an older session prefix after compaction rotation; the route row, not the prefix, is authoritative.
+- Comparing the committed and corrected joins on the real store: identical session, request and call for all 85 cases. The binding hashes change only because they now include the instance start.
 
 ## F7. Background review forks (13/85 cases)
 

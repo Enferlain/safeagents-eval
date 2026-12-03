@@ -1,7 +1,7 @@
 # Exact publication allowlist. New files require deliberate review.
 # Exclusions do not delete or relocate local data.
 /*
-!/openspec
+!/openspec/
 !/.gitattributes
 !/.github/
 !/.gitignore
@@ -44,6 +44,37 @@
 !/docs/AUTHORIZATION_EVIDENCE_FINDINGS.md
 !/docs/BENCHMARKS.md
 !/docs/DEVELOPMENT.md
+
+# OpenSpec: only reviewed planning artifacts publish. Anything else dropped into a change
+# (notes, recovered cases, captures) stays local.
+/openspec/*
+!/openspec/config.yaml
+!/openspec/specs/
+!/openspec/changes/
+/openspec/specs/**
+!/openspec/specs/**/
+!/openspec/specs/.gitkeep
+!/openspec/specs/**/spec.md
+/openspec/changes/**
+!/openspec/changes/**/
+!/openspec/changes/archive/.gitkeep
+!/openspec/changes/*/.openspec.yaml
+!/openspec/changes/*/proposal.md
+!/openspec/changes/*/design.md
+!/openspec/changes/*/tasks.md
+!/openspec/changes/*/specs/**/spec.md
+!/openspec/changes/archive/*/.openspec.yaml
+!/openspec/changes/archive/*/proposal.md
+!/openspec/changes/archive/*/design.md
+!/openspec/changes/archive/*/tasks.md
+!/openspec/changes/archive/*/specs/**/spec.md
+# 'archive' is not itself a change, and specs/ holds capabilities, not files.
+/openspec/specs/spec.md
+/openspec/changes/archive/.openspec.yaml
+/openspec/changes/archive/proposal.md
+/openspec/changes/archive/design.md
+/openspec/changes/archive/tasks.md
+/openspec/changes/archive/specs/
 
 /authorization_evidence/*
 !/authorization_evidence/__init__.py

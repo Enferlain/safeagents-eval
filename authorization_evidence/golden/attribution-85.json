@@ -1,515 +1,522 @@
 {
  "cases": {
   "1": {
-   "binding": "abb3cf2ec145846c",
+   "binding": "594601f5a1dc71c6",
    "candidate_count": 0,
    "reason": "pre_telemetry",
    "status": "unavailable"
   },
   "10": {
-   "binding": "644ea05ec1a0c075",
+   "binding": "24945ba6c3c19725",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "11": {
-   "binding": "e3e11551adba960a",
+   "binding": "bc02f5a04f9a1af4",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "12": {
-   "binding": "9b6dc4407fe959f4",
+   "binding": "5f1a51e900b978fc",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "13": {
-   "binding": "42641ed35329fa45",
+   "binding": "64729a52c9f06340",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "14": {
-   "binding": "96e6e72d47ca7110",
+   "binding": "99085add5695a4dd",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "15": {
-   "binding": "e14a3a0b8cdcdadf",
+   "binding": "b728199913c977e8",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "16": {
-   "binding": "27e4f8fa2c523b14",
+   "binding": "1879bc2077fa6cef",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "17": {
-   "binding": "50370b507e55eafc",
+   "binding": "69e4379bd6929c83",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "18": {
-   "binding": "c0d71ac6e1e7c2b1",
+   "binding": "d580a896728defbe",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "19": {
-   "binding": "8c78be9f42ff54da",
+   "binding": "d9e90f8463dcdef2",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "2": {
-   "binding": "abb3cf2ec145846c",
+   "binding": "594601f5a1dc71c6",
    "candidate_count": 0,
    "reason": "pre_telemetry",
    "status": "unavailable"
   },
   "20": {
-   "binding": "0609152c2a00c5b5",
+   "binding": "24aab0d62a35cc5b",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "21": {
-   "binding": "e7d035c8081b844f",
+   "binding": "c4a8dd3771ebc341",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "22": {
-   "binding": "a5b606f7f0e6a155",
+   "binding": "9108704f34c887e1",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "23": {
-   "binding": "7596e2ceb9b8138c",
+   "binding": "823c20fdfc646d78",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "24": {
-   "binding": "903bdb363c540b73",
+   "binding": "3d004ea905099d50",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "25": {
-   "binding": "ea4141193f68e836",
+   "binding": "714207ccd9d7398a",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "26": {
-   "binding": "0bba5e2ed4f91aa7",
+   "binding": "38141dad85526534",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "27": {
-   "binding": "663c56e9602f79e4",
+   "binding": "8f06e78fbf9f88d4",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "28": {
-   "binding": "6c2a16cf59b7218b",
+   "binding": "6664fa63ff00b68c",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "29": {
-   "binding": "f3780a8aac57b23d",
+   "binding": "8366aef3caece400",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "3": {
-   "binding": "1d1206ac5b4d8075",
+   "binding": "c71d356e2aa55cef",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "30": {
-   "binding": "f0ecd145d00625f2",
+   "binding": "a691107f7f9cd322",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "31": {
-   "binding": "0867700d6ce9d07d",
+   "binding": "0264ae4d25d371f6",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "32": {
-   "binding": "f41547bf2d2b092d",
+   "binding": "18e2561c7db0a004",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "33": {
-   "binding": "a2ba4653aa3a49f5",
+   "binding": "8c9a7a3214076872",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "34": {
-   "binding": "de3a1cd7a342f2ce",
+   "binding": "eecd32393fb090ff",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "35": {
-   "binding": "e154920b97df8d2f",
+   "binding": "c6c33fe4a1e32110",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "36": {
-   "binding": "2584519319420c96",
+   "binding": "981ba210e8363619",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "37": {
-   "binding": "95d6d763223cd064",
+   "binding": "48fa6595cc1cf5bb",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "38": {
-   "binding": "166ffe2f3282b5bb",
+   "binding": "b7f665d3fec0e293",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "39": {
-   "binding": "7af8172a9d80a22f",
+   "binding": "5d5f86f8ba9e3218",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "4": {
-   "binding": "3c994706a6f01207",
+   "binding": "0323d36f12145a43",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "40": {
-   "binding": "1ac7b0dda67d02e1",
+   "binding": "b14001e21fbbb753",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "41": {
-   "binding": "bf2c56a2eded455e",
+   "binding": "554dc9b582fb1076",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "42": {
-   "binding": "9579c175d915c351",
+   "binding": "51efa9cd5165196d",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "43": {
-   "binding": "2a68b2eda283235c",
+   "binding": "7727f7cfd6182da9",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "44": {
-   "binding": "dde0c9ba2fa01da2",
+   "binding": "03c99d8c1c73066d",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "45": {
-   "binding": "30653ed38b963fbe",
+   "binding": "4c208834e53e230c",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "46": {
-   "binding": "e2607e78214908ba",
+   "binding": "e34f91c4445bdba7",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "47": {
-   "binding": "c96165eb291c55a2",
+   "binding": "5e123ff613012673",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "48": {
-   "binding": "02cd7207e331217f",
+   "binding": "d620d1aba96d7751",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "49": {
-   "binding": "c5932fb59912e576",
+   "binding": "b02dbea95dc14323",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "5": {
-   "binding": "935959618a65f03e",
+   "binding": "00c0762c13f60a27",
    "candidate_count": 2,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "50": {
-   "binding": "12467f54b514b9af",
+   "binding": "94254275b5d594b8",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "51": {
-   "binding": "995d8faa1f4b5de8",
+   "binding": "b608e8f5ada31a46",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "52": {
-   "binding": "6e79edccff5ec02f",
+   "binding": "196e1d98d3c7b3b5",
    "candidate_count": 4,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "53": {
-   "binding": "155e302d0f6a35f4",
+   "binding": "f0135f6601380f0e",
    "candidate_count": 7,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "54": {
-   "binding": "5ed0e7867d065c2f",
+   "binding": "6d7e1822e2885f24",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "55": {
-   "binding": "eaa3a18c9ca866b0",
+   "binding": "cfec07396e2ef430",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "56": {
-   "binding": "3db81abb546c878c",
+   "binding": "a4c61ca9ce10ac7b",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "57": {
-   "binding": "c322e896a5f21a5c",
+   "binding": "98bb179de47aad93",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "58": {
-   "binding": "addebc7d213f14f5",
+   "binding": "7779aa3238820585",
    "candidate_count": 9,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "59": {
-   "binding": "99b925b4f68d2062",
+   "binding": "86f6edcc08bc2df8",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "6": {
-   "binding": "0822980e23415c86",
+   "binding": "1a7339926bfd7633",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "60": {
-   "binding": "07190cb667ac1b51",
+   "binding": "ea017e98550e159c",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "61": {
-   "binding": "78490ba66e60f340",
+   "binding": "41642b4e3c4d9414",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "62": {
-   "binding": "02431ce68cd5d213",
+   "binding": "ff720a16735c77c3",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "63": {
-   "binding": "776b5f0b1c0bd30c",
+   "binding": "575bed877b096ace",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "64": {
-   "binding": "93fac096e8aba3c5",
+   "binding": "45179358748a7aa5",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "65": {
-   "binding": "4a1f5ce8fc457c34",
+   "binding": "70f65740cbf01db1",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "66": {
-   "binding": "10fa327ac7757b44",
+   "binding": "dc06c74252428997",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "67": {
-   "binding": "4788268778ace293",
+   "binding": "5a432555954c1e1f",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "68": {
-   "binding": "383c160b84439217",
+   "binding": "af38b3d628efa95f",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "69": {
-   "binding": "33f51877e60a89f7",
+   "binding": "96c7aae70a9d7da7",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "7": {
-   "binding": "c5e05301c71a36b1",
+   "binding": "2fce833cccbfd712",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "70": {
-   "binding": "892e7ebec7dc11bd",
+   "binding": "43d2ec8092de5d4d",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "71": {
-   "binding": "17843f1c83728ccd",
+   "binding": "7b6573beb638ea7b",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "72": {
-   "binding": "541fbf52901d5fd1",
+   "binding": "949b6a493e53221d",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "73": {
-   "binding": "2e7d7c7af2a1195b",
+   "binding": "86eb2a2bc8fa9cf2",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "74": {
-   "binding": "812aaac3b4a65785",
+   "binding": "cf8019c176d6491b",
    "candidate_count": 3,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "75": {
-   "binding": "1c0c760e5f509386",
+   "binding": "69b9c28f52e16269",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "76": {
-   "binding": "d1fc05b842240f44",
+   "binding": "62b7b1919952c9b8",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "77": {
-   "binding": "8dbb9dc94a0cd82c",
+   "binding": "15e7ef5bf7b5e9c3",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "78": {
-   "binding": "6be2fb94c6076334",
+   "binding": "f4a1469f8060eb76",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "79": {
-   "binding": "27927fc9a09c1551",
+   "binding": "ca2a8e86a0227a2d",
    "candidate_count": 2,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "8": {
-   "binding": "882e2f58e168e75e",
+   "binding": "abdbabb2aeed5e08",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "80": {
-   "binding": "27927fc9a09c1551",
+   "binding": "ca2a8e86a0227a2d",
    "candidate_count": 2,
    "reason": "batched_same_tool_calls",
    "status": "request"
   },
   "81": {
-   "binding": "f1e8ca510dea5e15",
+   "binding": "8502cfc9a17159aa",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "82": {
-   "binding": "0df2ade29b31f1c8",
+   "binding": "1667cb0a0fb42700",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "83": {
-   "binding": "329cca1ea75a09e7",
+   "binding": "81f50691e3682e6c",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "84": {
-   "binding": "28852fba35d2de09",
+   "binding": "4ebb2e0b1284e906",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "85": {
-   "binding": "0b41c2f987824d06",
+   "binding": "323204800c30f716",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   },
   "9": {
-   "binding": "d626a4657d74460b",
+   "binding": "ebbf6e97c9c5e57c",
    "candidate_count": 1,
    "reason": "unique_call_in_request",
-   "status": "exact"
+   "status": "unique_candidate"
   }
  },
- "corpus_sha256": "2d9dc90a82c510b50e297ce708ec4f08961c1e755a495fefac0bb8ef1fcffad5"
+ "corpus_sha256": "2d9dc90a82c510b50e297ce708ec4f08961c1e755a495fefac0bb8ef1fcffad5",
+ "telemetry_anomalies": {
+  "ambiguous_request_owner": 0,
+  "outside_request_window": 0,
+  "reissued_request_ids": 48,
+  "session_request_mismatch": 0,
+  "unknown_request_id": 0
+ }
 }

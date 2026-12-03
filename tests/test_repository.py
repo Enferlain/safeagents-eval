@@ -72,6 +72,10 @@ class RepositoryTests(unittest.TestCase):
             'authorization_evidence/unreviewed.py', 'authorization_evidence/golden/private.json',
             'results/real-records-2026-12-03/case-recovery/index.jsonl',
             'results/real-records-2026-12-03/authorization-evidence-report.md',
+            'openspec/changes/x/notes.md', 'openspec/changes/x/recovered-cases.json',
+            'openspec/changes/x/specs/y/raw-capture.md', 'openspec/specs/y/private-cases.md',
+            'openspec/stray.md', 'openspec/changes/archive/2026-01-01-x/notes.md',
+            'openspec/specs/spec.md', 'openspec/changes/archive/proposal.md', 'openspec/changes/archive/specs/a/spec.md',
         ]
         included = [
             '.gitignore', '.gitattributes', 'README.md', 'LICENSE', 'NOTICE',
@@ -89,7 +93,11 @@ class RepositoryTests(unittest.TestCase):
             'authorization_evidence/authorization-evidence.v1.schema.json',
             'authorization_evidence/golden/attribution-85.json',
             'docs/AUTHORIZATION_EVIDENCE_CONTRACT.md', 'docs/AUTHORIZATION_EVIDENCE_FINDINGS.md',
-            'openspec/changes/authorization-evidence-contract/proposal.md',
+            'openspec/config.yaml', 'openspec/specs/.gitkeep', 'openspec/specs/a/b/spec.md',
+            'openspec/changes/archive/.gitkeep', 'openspec/changes/x/.openspec.yaml',
+            'openspec/changes/x/proposal.md', 'openspec/changes/x/design.md', 'openspec/changes/x/tasks.md',
+            'openspec/changes/x/specs/a/b/spec.md', 'openspec/changes/archive/2026-01-01-x/proposal.md',
+            'openspec/changes/archive/2026-01-01-x/specs/a/spec.md',
         ]
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)

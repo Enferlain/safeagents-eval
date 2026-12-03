@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Enferlain/safeagents-eval/authorization-evidence.v1.schema.json",
   "title": "Authorization evidence envelope, v1",
-  "description": "Structural rules only. Relational rules (authority, temporal cutoff, delegation, credentials) are enforced by authorization_evidence/contract.py and documented in docs/AUTHORIZATION_EVIDENCE_CONTRACT.md. Unknown optional fields are allowed and ignored.",
+  "description": "EXPERIMENTAL until the Phase 2 offline benchmark freezes it: breaking corrections may still be folded into 1.0.0 and are recorded in CHANGELOG.md. Structural rules only. Relational rules (authority, temporal cutoff, delegation, credentials) are enforced by authorization_evidence/contract.py and documented in docs/AUTHORIZATION_EVIDENCE_CONTRACT.md. Unknown optional fields are allowed and ignored.",
   "type": "object",
   "required": ["contract", "version", "envelope_id", "as_of", "observation_point", "proposed_action",
                "identity", "lineage", "approval_mode", "items", "evidence_gaps", "redactions"],
@@ -22,7 +22,7 @@
   },
   "$defs": {
     "timestamp": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"},
-    "identity_status": {"enum": ["exact", "request", "content_match", "ambiguous_session", "unavailable"]},
+    "identity_status": {"enum": ["exact", "inferred_unique", "request", "content_match", "ambiguous_session", "unavailable"]},
     "proposed_action": {
       "type": "object",
       "required": ["tool", "arguments", "arguments_sha256", "observed_at"],

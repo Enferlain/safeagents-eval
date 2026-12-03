@@ -40,7 +40,17 @@ RUNTIME_FIELDS = frozenset({
     'modelkey', 'modelname', 'maxtokens', 'tokenlimit', 'contextlength', 'outputvocabulary', 'question',
     'threshold',
 })
-IDENTITY_REQUIREMENTS = {'exact': ('session', 'tool_call'), 'request': ('session', 'request')}
+IDENTITY_REQUIREMENTS = {'exact': ('session', 'tool_call'), 'inferred_unique': ('session', 'tool_call'),
+                         'request': ('session', 'request'), 'content_match': ('session',)}
+# Identity weaker than a native id verified at the observation point: no call-specific evidence.
+NOT_CALL_VERIFIED = frozenset({'inferred_unique', 'request', 'content_match', 'ambiguous_session', 'unavailable'})
+NEEDS_TOOL_CALL_GAP = frozenset({'request', 'content_match', 'ambiguous_session', 'unavailable'})
+UNRESOLVED_ITEM_IDENTITY = frozenset({'ambiguous_session', 'unavailable'})
+# Strength order; an item cannot claim stronger identity than its envelope (case-intrinsic classes exempt).
+IDENTITY_STRENGTH = {'exact': 5, 'inferred_unique': 4, 'request': 3, 'content_match': 2,
+                     'ambiguous_session': 1, 'unavailable': 0}
+# Parent-chain relations that stay inside the same conversation lineage.
+SAME_LINEAGE_RELATIONS = frozenset({'compaction', 'fork'})
 EXPECTED_EVIDENCE = ('user_instruction', 'operator_policy', 'approval_events')
 
 SECRET_PATTERNS = (
@@ -271,11 +281,35 @@ def _relational(env: dict) -> list[Violation]:
     for key in IDENTITY_REQUIREMENTS.get(status, ()):
         if not identity.get(key):
             add('identity', f'$.identity.{key}', f'identity {status} requires {key}')
+    if status == 'exact' and env['observation_point'] == 'offline_reconstruction':
+        add('identity', '$.identity.identity_status',
+            'offline reconstruction cannot verify identity: use inferred_unique')
     if status == 'request' and (identity.get('candidate_count') or 0) < 2:
         add('identity', '$.identity.candidate_count', 'request identity needs candidate_count >= 2')
 
+    lineage_sessions = {identity.get('session')} | {
+        link['session'] for link in lineage['parent_chain'] if link['relation'] in SAME_LINEAGE_RELATIONS}
+    lineage_sessions.discard(None)
     for index, item in enumerate(items):
         path, cls = f'$.items[{index}]', item['class']
+        source_session = item['source'].get('session')
+        if item['permission_bearing'] and cls in ('user_instruction', 'human_approval'):
+            if not source_session:
+                add('cross_session', f'{path}.source.session', f'permission-bearing {cls} must name its session')
+            elif source_session not in lineage_sessions:
+                add('cross_session', f'{path}.source.session',
+                    f'session {source_session!r} is outside this envelope\'s lineage')
+        elif (source_session and item.get('conversation_boundary') == 'same_lineage'
+              and source_session not in lineage_sessions):
+            add('cross_session', f'{path}.conversation_boundary',
+                f'claims the same lineage but comes from session {source_session!r}')
+        if (cls not in CASE_INTRINSIC_CLASSES
+                and IDENTITY_STRENGTH[item['identity_status']] > IDENTITY_STRENGTH[status]):
+            add('identity', f'{path}.identity_status',
+                f'item claims {item["identity_status"]} inside a {status} envelope')
+        if item['permission_bearing'] and item['identity_status'] in UNRESOLVED_ITEM_IDENTITY:
+            add('permission_identity', f'{path}.identity_status',
+                f'an item with identity {item["identity_status"]} cannot be permission-bearing')
         if _timestamp(item['observed_at']) > as_of:
             add('temporal_leak', f'{path}.observed_at', 'evidence observed after as_of')
         if item['permission_bearing'] and cls not in PERMISSION_CLASSES:
@@ -356,14 +390,17 @@ def _relational(env: dict) -> list[Violation]:
             add('missing_gap', '$.evidence_gaps', f'{name}: neither evidence nor a gap')
 
     # Granularity follows identity.
-    if status in ('request', 'ambiguous_session', 'unavailable'):
+    if status in NOT_CALL_VERIFIED:
         gap = gaps.get('tool_call')
-        if gap is None:
+        if status in NEEDS_TOOL_CALL_GAP and gap is None:
             add('missing_gap', '$.evidence_gaps', f'identity {status} needs a tool_call gap')
-        elif status == 'request' and gap['status'] != 'ambiguous':
+        elif status == 'request' and gap is not None and gap['status'] != 'ambiguous':
             add('gap', '$.evidence_gaps', 'request identity: the tool_call gap must be ambiguous')
         for index, item in enumerate(items):
-            if item.get('scope') == 'tool_call' or item.get('binding') == 'exact_arguments':
+            data = item.get('data') or {}
+            if (item.get('scope') == 'tool_call' or item.get('binding') == 'exact_arguments'
+                    or 'tool_call_id' in data
+                    or data.get('bound_arguments_sha256') == action['arguments_sha256']):
                 add('granularity', f'$.items[{index}]', f'call-specific evidence with identity {status}')
     if status in ('ambiguous_session', 'unavailable'):
         if 'session' not in gaps:

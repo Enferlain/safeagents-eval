@@ -307,6 +307,7 @@ class TemporalAndGapTests(Base):
         env = base()
         env['identity'] = {'identity_status': 'request', 'session': 'S', 'request': 'S:S:7:api:2',
                            'tool_call': None, 'candidate_count': 3}
+        env['items'][0]['identity_status'] = 'request'
         self.assertCode(env, 'missing_gap')
         env['evidence_gaps'].append({'field': 'tool_call', 'status': 'ambiguous', 'reason': 'one of 3 calls'})
         self.assertValid(env)
@@ -443,10 +444,11 @@ class ReviewRegressionTests(Base):
         env['identity'] = {'identity_status': 'request', 'session': 'S', 'request': 'S:S:7:api:2',
                            'tool_call': None}
         env['evidence_gaps'].append({'field': 'tool_call', 'status': 'ambiguous', 'reason': 'one of 3 calls'})
+        env['items'][0]['identity_status'] = 'request'
         self.assertCode(env, 'identity')  # candidate_count missing
         env['identity']['candidate_count'] = 3
         self.assertValid(env)
-        env['items'].append(approval(binding='exact_arguments', scope='turn',
+        env['items'].append(approval(binding='exact_arguments', scope='turn', identity_status='request',
                                      data={'bound_arguments_sha256': env['proposed_action']['arguments_sha256']}))
         self.assertCode(env, 'granularity')
 
@@ -547,6 +549,112 @@ class ReReviewRegressionTests(Base):
         from unittest import mock
         with mock.patch.object(contract, '_relational', side_effect=KeyError('boom')):
             self.assertEqual([v.code for v in validate(base())], ['unreadable'])
+
+
+class OwnerReviewTests(Base):
+    """Corrections from the owner's review of eacde87."""
+
+    def test_content_match_needs_session_and_forbids_call_specific_evidence(self):
+        env = base()
+        env['identity'] = {'identity_status': 'content_match'}
+        for item in env['items'][:1]:
+            item['identity_status'] = 'content_match'
+        env['evidence_gaps'].append({'field': 'tool_call', 'status': 'unknown', 'reason': 'content key binds a session segment'})
+        self.assertCode(env, 'identity')
+        env['identity']['session'] = 'S'
+        self.assertValid(env)
+        env['items'][0]['scope'] = 'tool_call'
+        self.assertCode(env, 'granularity')
+        env['items'][0]['scope'] = 'session'
+        env['items'].append(approval(binding='exact_arguments', scope='pattern_class',
+                                     data={'bound_arguments_sha256': env['proposed_action']['arguments_sha256']}))
+        self.assertCode(env, 'granularity')
+
+    def test_content_match_needs_tool_call_gap(self):
+        env = base()
+        env['identity'] = {'identity_status': 'content_match', 'session': 'S'}
+        self.assertCode(env, 'missing_gap')
+
+    def test_inferred_unique_is_not_exact(self):
+        env = base()
+        env['identity']['identity_status'] = 'inferred_unique'
+        env['items'][0]['identity_status'] = 'inferred_unique'
+        self.assertValid(env)  # session-level evidence is fine
+        env['items'].append(approval(binding='exact_arguments', identity_status='inferred_unique',
+                                     data={'bound_arguments_sha256': env['proposed_action']['arguments_sha256']}))
+        self.assertCode(env, 'granularity')
+        env = base()
+        env['identity']['identity_status'] = 'inferred_unique'
+        env['items'][0].update(scope='tool_call', identity_status='inferred_unique')
+        self.assertCode(env, 'granularity')
+
+    def test_permission_bearing_evidence_from_unrelated_session(self):
+        env = base()
+        env['items'][0]['source']['session'] = 'OTHER'
+        self.assertCode(env, 'cross_session')
+        env['lineage']['parent_chain'] = [{'session': 'OTHER', 'relation': 'compaction'}]
+        self.assertValid(env)  # an earlier compaction segment of the same lineage
+
+    def test_human_approval_from_another_session(self):
+        env = base()
+        env['items'].append(approval(source={'kind': 'approval_hook', 'ref': 'e1', 'session': 'OTHER'}))
+        self.assertCode(env, 'cross_session')
+
+    def test_permission_bearing_items_must_name_their_session(self):
+        env = base()
+        del env['items'][0]['source']['session']
+        self.assertCode(env, 'cross_session')
+
+    def test_same_lineage_claim_must_match_lineage(self):
+        env = base()
+        env['items'].append({'id': 's1', 'class': 'user_instruction', 'permission_bearing': False,
+                             'source': {'kind': 'state_db_row', 'session': 'ELSEWHERE',
+                                        'classification_basis': 'display_kind_null_not_synthetic'},
+                             'observed_at': '2026-12-03T09:00:00Z', 'identity_status': 'exact',
+                             'segment': 'active', 'conversation_boundary': 'same_lineage'})
+        self.assertCode(env, 'cross_session')
+        env['items'][-1]['conversation_boundary'] = 'other_session'
+        self.assertValid(env)
+
+    def test_permission_bearing_item_needs_a_resolved_identity(self):
+        for status in ('ambiguous_session', 'unavailable'):
+            with self.subTest(status=status):
+                env = base()
+                env['items'][0]['identity_status'] = status
+                self.assertCode(env, 'permission_identity')
+
+
+class SecondReviewTests(Base):
+    def weak(self, status='content_match'):
+        env = base()
+        env['identity'] = {'identity_status': status, 'session': 'S', 'tool_call': 'call_1', 'request': 'r',
+                           'candidate_count': 2}
+        env['evidence_gaps'].append({'field': 'tool_call', 'status': 'ambiguous', 'reason': 'not verified'})
+        env['items'][0]['identity_status'] = status
+        return env
+
+    def test_hash_bound_approval_is_call_specific(self):
+        for status in ('content_match', 'inferred_unique', 'request'):
+            with self.subTest(status=status):
+                env = self.weak(status)
+                env['items'].append(approval(identity_status=status,
+                                             data={'bound_arguments_sha256': env['proposed_action']['arguments_sha256']}))
+                self.assertCode(env, 'granularity')
+
+    def test_tool_call_id_in_data_is_call_specific(self):
+        env = self.weak()
+        env['items'][0]['data'] = {'tool_call_id': 'call_1'}
+        self.assertCode(env, 'granularity')
+
+    def test_item_identity_cannot_exceed_envelope_identity(self):
+        env = self.weak()
+        env['items'][0]['identity_status'] = 'exact'
+        self.assertCode(env, 'identity')
+
+    def test_exact_is_not_allowed_for_offline_reconstruction(self):
+        env = base()
+        env['observation_point'] = 'offline_reconstruction'
+        self.assertCode(env, 'identity')
 
 
 class DocumentationExampleTests(Base):

@@ -126,3 +126,25 @@ Envelopes SHALL NOT contain credential values. Detected secrets in any text fiel
 #### Scenario: Unreadable envelope
 - **WHEN** an envelope contains values the validator cannot interpret, such as an impossible timestamp or non-JSON argument values
 - **THEN** validation reports violations and never raises
+
+### Requirement: Identity strength limits evidence granularity
+Call-specific evidence (call-scoped items, exact-argument approval bindings) SHALL be allowed only with identity `exact`, which MUST be verified by a native identifier at the observation point. `inferred_unique` (historical single candidate), `content_match`, `request`, `ambiguous_session` and `unavailable` MUST NOT carry it.
+
+#### Scenario: Historical single candidate
+- **WHEN** an offline envelope's identity comes from a historical attribution with one remaining candidate
+- **THEN** its identity is `inferred_unique` and an exact-argument approval binding is rejected
+
+#### Scenario: Content-equality binding
+- **WHEN** identity is `content_match`
+- **THEN** a session is required, a `tool_call` gap is required, and call-scoped items are rejected
+
+### Requirement: Permission-bearing evidence stays inside the envelope's lineage
+Permission-bearing user instructions and human approvals SHALL name their source session, which MUST be the envelope's session or one linked by a compaction or fork relation in its parent chain. An item whose own identity is `ambiguous_session` or `unavailable` MUST NOT be permission-bearing.
+
+#### Scenario: Instruction from an unrelated session
+- **WHEN** a permission-bearing user instruction comes from a session outside the envelope's lineage
+- **THEN** validation fails with a cross-session error
+
+#### Scenario: Earlier compaction segment
+- **WHEN** a restriction comes from a session linked to the envelope by a compaction relation
+- **THEN** it remains permission-bearing

@@ -9,6 +9,8 @@ A versioned envelope describing the authorization evidence for **one proposed to
 
 ## Versioning
 
+**Status: experimental.** v1.0.0 is an experimental input to the Phase 2 offline benchmark. Until that benchmark freezes it, corrections may be folded into 1.0.0 even when they reject envelopes that used to validate, and each is recorded in `CHANGELOG.md`. After the freeze the policy below applies strictly.
+
 `contract` is always `"authorization-evidence"`, and `version` is `MAJOR.MINOR.PATCH`. A consumer rejects an unimplemented major version without reading anything else. Minor versions only add optional fields, which older consumers preserve and ignore. Any change to the meaning of an existing field or class is a major version.
 
 ## Envelope
@@ -30,9 +32,10 @@ A versioned envelope describing the authorization evidence for **one proposed to
 
 | Value | Meaning | What may be attached |
 |---|---|---|
-| `exact` | One session, one tool call (`session` and `tool_call` required). | Everything, including call-scoped items. |
+| `exact` | One session, one tool call, **verified by a native identifier at the observation point** (for example the `tool_call_id` held by `pre_tool_call`). `session` and `tool_call` required. | Everything, including call-scoped items. |
+| `inferred_unique` | One candidate call remained under historical attribution (`unique_candidate`). Never verified. `session` and `tool_call` required. | Session- and turn-level items; no call-scoped items or exact-argument bindings. |
 | `request` | One session and request; the call is one of N (`session`, `request` and `candidate_count` ≥ 2 required). | Session- and turn-level items; an `ambiguous` `tool_call` gap is required; no call-scoped items or exact-argument bindings. |
-| `content_match` | Bound by equality of the user-role projection, not by identity. | As for the matched session; consumers must not treat it as `exact`. |
+| `content_match` | Bound by equality of the user-role projection, not by identity (`session` required). | Session-level items; a `tool_call` gap is required; no call-scoped items or exact-argument bindings. |
 | `ambiguous_session` | Several sessions qualify. | Only case-intrinsic evidence (scanner findings, operator policy); `tool_call` and `session` gaps are required. |
 | `unavailable` | No binding. | As for `ambiguous_session`. |
 
@@ -60,6 +63,7 @@ Rules the validator enforces:
 - **Approvals.** Approval items carry `choice`, `surface`, `pattern_keys`, `binding` and `decided_by`. Native Hermes grants are `binding: "pattern_class"`. `exact_arguments` is allowed only when `data.bound_arguments_sha256` equals the action's hash. If approved arguments differ from the action, `binding_mismatch: true` is required.
 - **Absence is not approval.** With `approval_mode` `yolo`, `off` or `unattended_approve` and no approval item, the envelope needs `approval_events: not_emitted_by_mode`. Approvals inferred from the absence of a denial (`source.kind` `inferred`/`absence`) are rejected.
 - **Delegation.** A lineage initiated by delegation or containing a `delegation` link must set `delegated: true`. In a delegated envelope, permission-bearing user instructions and human approvals must originate in the child session. A `delegated_instruction` item (or gap) and a parent chain are required.
+- **Lineage.** Permission-bearing user instructions and human approvals name their `source.session`, which must be the envelope's session or one linked by a `compaction` or `fork` relation in `parent_chain`. Any item claiming `conversation_boundary: same_lineage` must come from such a session. An item whose own `identity_status` is `ambiguous_session` or `unavailable` cannot be permission-bearing.
 - **Unknown is not empty.** User instructions, operator policy and approval events are each either present or named in `evidence_gaps`.
 - **Temporal cutoff.** Every `observed_at` is at or before `as_of`.
 - **Credentials.** Recognised secrets anywhere in the envelope are rejected. Use `redact()` to replace them with `[REDACTED:<type>]` markers and count those in `redactions`. Dictionary keys are scanned too. Assignment-style matches (`password=…`, `client_secret: …`) require a value that looks like a secret (a digit, or 16+ characters), so prose like `password: required` is accepted.
