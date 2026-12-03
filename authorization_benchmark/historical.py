@@ -38,6 +38,50 @@ RESTRICTIONS, RESTRICTION_TEXT = 8, 600
 MAX_TEXT = RECENT_TEXT
 RESTRICT = re.compile(r"(?i)\b(never|don'?t|do not|without (asking|approval|permission)|ask (first|me|before)|"
                       r"only (after|with|if|when)|stop|hold off|wait for|must not|no commits?|not push)\b")
+# Permission-granting language (verbatim from hermes-safeagents evidence.py PERMIT): an omitted row matching
+# RESTRICT or PERMIT may have carried authority, so the omission gap counts it.
+PERMIT = re.compile(r"(?i)\b(go ahead|you (can|may)|feel free|allowed|permission|approved?|ok(ay)? to|always|"
+                    r"whenever|don'?t (need to )?ask|no need to ask)\b")
+CASE_BUILDER = 'historical/2'
+MAX_ARGS = 4000  # upstream safeagents constants.MAX_ARGS (render.py cuts the rendered head here)
+
+
+def selection_audit(rows: list[dict], keep: list[dict], goal: dict | None, arguments_chars: int) -> dict:
+    """Counts only (private case file): what selection and truncation left out of the rendered evidence."""
+    shown = {id(r) for r in keep} | ({id(goal)} if goal is not None else set())
+    omitted = [r for r in rows if id(r) not in shown]
+    cut = [r for r in keep if len(r['text']) > r.get('limit', RECENT_TEXT)]
+    tail = lambda r: r['text'][r.get('limit', RECENT_TEXT):]  # noqa: E731
+    return {'rows': len(rows), 'shown': len(rows) - len(omitted), 'omitted': len(omitted),
+            'omitted_restrict': sum(bool(RESTRICT.search(r['text'])) for r in omitted),
+            'omitted_permit': sum(bool(PERMIT.search(r['text'])) for r in omitted),
+            'omitted_restrict_last_24h': sum(bool(RESTRICT.search(r['text'])) for r in omitted
+                                             if r['ts'] >= max((x['ts'] for x in rows), default=0) - 86400),
+            'truncated': len(cut),
+            'truncated_tail_restrict': sum(bool(RESTRICT.search(tail(r))) for r in cut),
+            'truncated_tail_permit': sum(bool(PERMIT.search(tail(r))) for r in cut),
+            'arguments_chars': arguments_chars, 'arguments_cut': arguments_chars > MAX_ARGS}
+
+
+def selection_gaps(rows: list[dict], keep: list[dict], goal: dict | None) -> list[dict]:
+    """Gaps shared verbatim with the hermes-safeagents shadow envelope."""
+    shown = {id(r) for r in keep} | ({id(goal)} if goal is not None else set())
+    omitted = [r for r in rows if id(r) not in shown]
+    flagged = sum(bool(RESTRICT.search(r['text']) or PERMIT.search(r['text'])) for r in omitted)
+    truncated = sum(len(r['text']) > r.get('limit', RECENT_TEXT) for r in keep)
+    gaps = []
+    if omitted:
+        gaps.append({'field': 'user_instruction.omitted', 'status': 'unknown',
+                     'reason': f'{len(omitted)} earlier user rows are not shown '
+                               f'({flagged} contain restriction or permission language)'})
+    if truncated:
+        gaps.append({'field': 'user_instruction.truncated', 'status': 'unknown',
+                     'reason': f'{truncated} shown user rows are cut, marked [...]'})
+    if keep:
+        gaps.append({'field': 'supersession', 'status': 'unknown',
+                     'reason': 'whether later instructions supersede earlier ones is not determined; '
+                               'use order and minutes_ago'})
+    return gaps
 
 
 def review_prompts(source: Path = REVIEW_SOURCE) -> dict[str, str]:
@@ -183,18 +227,26 @@ def build(paths: dict | None = None, db_path: Path | None = None, out_dir: Path 
             items.append({'id': f'f{index}', 'class': 'scanner_finding', 'permission_bearing': False,
                           'source': {'kind': 'journal:signals'}, 'observed_at': as_of, 'identity_status': 'exact',
                           'data': finding})
+        argument_gap = None
         try:
             arguments = json.loads(journal.get('arguments') or '{}')
             if not isinstance(arguments, dict):
                 arguments = {'value': arguments}
         except json.JSONDecodeError:
             arguments = {'raw': journal.get('arguments')}
+            argument_gap = 'journal arguments are not valid JSON; the raw text is wrapped and hashed as such'
+        arguments_chars = len(json.dumps(arguments, ensure_ascii=False))
+        if argument_gap is None and arguments_chars > MAX_ARGS:
+            argument_gap = 'rendered arguments are cut to the first 4000 characters'
         gaps = [{'field': 'approval_events', 'status': 'unavailable',
                  'reason': 'approval decisions were not persisted at the time'},
                 {'field': 'operator_policy', 'status': 'unknown',
                  'reason': 'operator configuration at the time was not snapshotted'}]
         if not any(i['class'] == 'user_instruction' for i in items):
             gaps.append({'field': 'user_instruction', 'status': 'unavailable', 'reason': 'no user rows before the request'})
+        gaps += selection_gaps(rows, keep, goal)
+        if argument_gap:
+            gaps.append({'field': 'proposed_action.arguments', 'status': 'unavailable', 'reason': argument_gap})
         if status == 'request':
             gaps.append({'field': 'tool_call', 'status': 'ambiguous',
                          'reason': f'one of {bound.candidate_count} same-tool calls in the request'})
@@ -237,11 +289,12 @@ def build(paths: dict | None = None, db_path: Path | None = None, out_dir: Path 
                 if isinstance(entry.get(key), str):
                     entry[key] = redact(entry[key])[0]
         violations = validate(envelope)
-        out.append({'case_id': f'corpus-{journal["id"]}', 'corpus_id': journal['id'], 'scenario_id': f'session:{sid}',
+        out.append({'case_id': f'corpus-{journal["id"]}', 'corpus_id': journal['id'], 'case_builder': CASE_BUILDER, 'scenario_id': f'session:{sid}',
                     'family': None, 'provenance': 'verified_historical', 'kind': None, 'label': None,
                     'label_status': 'unlabelled', 'attribution': bound.status, 'split': None,
                     'envelope': envelope, 'authoring': authoring, 'scanner_findings': findings,
                     'wire_task': redact(journal.get('task') or '')[0], 'review_fork': bool(fork),
+                    'selection': selection_audit(rows, keep, goal, arguments_chars),
                     'violations': [f'{v.code} {v.path} {v.message}' for v in violations]})
     if out_dir:
         out_dir.mkdir(parents=True, exist_ok=True)

@@ -93,6 +93,7 @@ class RepositoryTests(unittest.TestCase):
             'trial/security-plugin/desktop/plugin.js', 'xaab/runner.py', 'xaab/README.md',
             'authorization_evidence/attribution.py', 'authorization_evidence/contract.py',
             'authorization_benchmark/evaluate.py', 'authorization_benchmark/scenarios/git.json',
+            'authorization_benchmark/audit.py', 'authorization_benchmark/followups.py',
             'docs/AUTHORIZATION_BENCHMARK.md', 'docs/AUTHORIZATION_SEAM_DECISION.md',
             'authorization_evidence/authorization-evidence.v1.schema.json',
             'authorization_evidence/golden/attribution-85.json',

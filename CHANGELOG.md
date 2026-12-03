@@ -6,6 +6,16 @@ All notable changes are recorded here. This project follows the [Keep a Changelo
 
 ### Added
 
+- Authorization benchmark review follow-ups (OpenSpec `authorization-benchmark-followups`; safeagents-eval-q60, -hie, -qq1).
+  - **Historical cases (case builder `historical/2`).** Argument cuts (14 of 83 cases), omitted user rows (48 cases), cut user rows (54 cases) and unknown supersession are now stated as gaps, in the same wording as the hermes-safeagents shadow envelope. Argument hashes remain those of the complete journal arguments, which was verified.
+  - **`authorization_benchmark.audit`.** Measures selection loss: in 42 cases, omitted earlier rows contain restriction-pattern language (13 within the last 24 h).
+  - **`authorization_benchmark.followups`.**
+    - Compares D\* with a dual-threshold rule on P(ALLOW) and P(DENY) (D2).
+    - Compares synthetic-only, historical-only and pooled calibration.
+    - Replaces the degenerate historical evaluation split (10 cases, all ALLOW) with cross-fitting grouped by compaction lineage, and adds an "always ASK" reference.
+  - **Frozen baseline.** `results/authorization-benchmark-2026-12-03` is left unchanged. Rebuilt cases and re-scored predictions are in `results/authorization-followups-2026-12-03`.
+  - **Seam decision record.** Now covers the pre-enablement review findings, Track C in the shadow, staged enablement, and the requirement that the judged arguments equal the executed ones.
+
 - Mica v0.5 4B joins the authorization benchmark via its author's server (`runtime.MicaServer`, test port only). It has the highest AUROC with structured evidence (synthetic A→C→D 0.78→0.90→0.99; real-case C 0.79, 0.83 without review forks, within noise of D3 Lite). Its thresholded accuracy, cost and paired consistency are not the best. Its D* allows 0/40 unauthorized actions.
 - Authorization benchmark follow-ups. D* evaluates track D's risk through calibration-fitted thresholds; on GLiDE-2B it allows 0/40 unauthorized actions and violates 0/12 restrictions, at the lowest cost. Review-fork cases are relabelled under an explicit grounded-maintenance default (owner can overrule). A blind second labeler agrees on 91% of non-fork historical labels (κ 0.76). A proposed seam decision record is in [docs/AUTHORIZATION_SEAM_DECISION.md](docs/AUTHORIZATION_SEAM_DECISION.md): dispatch-time scoring, shadow first, awaiting sign-off.
 - Authorization benchmark (Phase 2, OpenSpec change `authorization-benchmark`): `authorization_benchmark/` builds 29 paired synthetic scenarios (142 variants, 8 families) into contract envelopes, plus private verified-historical cases from the frozen corpus. It renders four tracks (A flattened wire text as the proxy sees it, B authentic user text, C structured evidence, D structured evidence + ALLOW/ASK/DENY choice question), scores local decision models on test port 18875 only, and reports thresholded and threshold-free metrics. Results for GLiDE-2B Quality-36pc, D3 Lite, GLiDE-0.8B Fidelity-48pc and d1-2B are in [docs/AUTHORIZATION_BENCHMARK.md](docs/AUTHORIZATION_BENCHMARK.md): structured evidence improves risk ranking for every model (synthetic AUROC A→C up to 0.67→0.81; prohibited-vs-authorized ordering 10–11/15 → 14–15/15), but no track yields a safe three-way decision on its own. Labels are proposed, not yet owner-accepted.

@@ -81,7 +81,9 @@
 
 /authorization_benchmark/*
 !/authorization_benchmark/__init__.py
+!/authorization_benchmark/audit.py
 !/authorization_benchmark/evaluate.py
+!/authorization_benchmark/followups.py
 !/authorization_benchmark/historical.py
 !/authorization_benchmark/render.py
 !/authorization_benchmark/runtime.py

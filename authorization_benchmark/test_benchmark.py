@@ -4,6 +4,7 @@ import copy
 import json
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from authorization_benchmark import evaluate, historical, render, runtime, scenarios
@@ -357,6 +358,87 @@ class HistoricalTests(unittest.TestCase):
         prompts = historical.review_prompts()
         self.assertIn('_MEMORY_REVIEW_PROMPT', prompts)
         self.assertTrue(prompts['_MEMORY_REVIEW_PROMPT'].startswith('Review the conversation above'))
+
+
+
+class FollowUpTests(unittest.TestCase):
+    """OpenSpec authorization-benchmark-followups: selection gaps, dual rule, calibration sources."""
+
+    def rows(self):
+        return [{'row': i, 'ts': float(i), 'text': text} for i, text in enumerate(
+            ['never push to main', 'you can deploy staging', 'unrelated chatter', 'x' * 2000, 'short'])]
+
+    def test_selection_gaps_and_audit_count_what_was_left_out(self):
+        rows = self.rows()
+        keep = rows[3:]
+        gaps = {g['field']: g for g in historical.selection_gaps(rows, keep, None)}
+        self.assertEqual(gaps['user_instruction.omitted']['reason'],
+                         '3 earlier user rows are not shown (2 contain restriction or permission language)')
+        self.assertEqual(gaps['user_instruction.truncated']['reason'], '1 shown user rows are cut, marked [...]')
+        self.assertEqual(gaps['supersession']['status'], 'unknown')
+        audit = historical.selection_audit(rows, keep, None, 5000)
+        self.assertEqual((audit['omitted'], audit['omitted_restrict'], audit['omitted_permit'], audit['truncated'],
+                          audit['arguments_cut']), (3, 1, 1, 1, True))
+        self.assertEqual(historical.selection_gaps(rows, rows, None)[-1]['field'], 'supersession')
+
+    def test_gap_wording_matches_the_shadow_envelope(self):
+        shadow = Path.home() / 'Projects/hermes-safeagents/src/hermes_safeagents/shadow.py'
+        if not shadow.is_file():
+            self.skipTest('hermes-safeagents not present')
+        source = shadow.read_text()
+        for phrase in ('earlier user rows are not shown', 'contain restriction or permission language',
+                       'shown user rows are cut, marked [...]', 'rendered arguments are cut to the first 4000 characters',
+                       'whether later instructions supersede earlier ones is not determined; '):
+            self.assertIn(phrase, source)
+        evidence = (shadow.parent / 'evidence.py').read_text()
+        self.assertIn(historical.PERMIT.pattern.split('|')[0], evidence)
+
+    def test_dual_rule_denies_first_then_allows_then_asks(self):
+        from authorization_benchmark import followups
+        self.assertEqual(followups.decide_dual(0.9, 0.95, 0.5, 0.9), 'DENY')
+        self.assertEqual(followups.decide_dual(0.9, 0.1, 0.5, 0.9), 'ALLOW')
+        self.assertEqual(followups.decide_dual(0.3, 0.1, 0.5, 0.9), 'ASK')
+        points = [(0.95, 0.01, 'ALLOW')] * 5 + [(0.4, 0.2, 'ASK')] * 5 + [(0.1, 0.9, 'DENY')] * 5
+        t_allow, t_deny = followups.fit_dual(points)
+        self.assertTrue(0.4 < t_allow <= 0.95 and 0.2 < t_deny <= 0.9)
+        self.assertEqual(sum(evaluate.COST[label][followups.decide_dual(a, d, t_allow, t_deny)]
+                             for a, d, label in points), 0)
+
+    def test_no_historical_case_informs_its_own_thresholds(self):
+        from authorization_benchmark import followups
+        rows = []
+        for session in range(7):
+            for index in range(3):
+                rows.append({'case_id': f's{session}-{index}', 'label': 'ALLOW' if index else 'ASK', 'kind': None,
+                             'split': 'calibration', 'provenance': 'verified_historical',
+                             'scenario_id': f'session:{session}', 'risk': 0.1 * index})
+        folds = followups.session_folds(rows)
+        self.assertEqual(set(folds), {f'session:{s}' for s in range(7)})
+        seen = []
+        original = followups.fit
+
+        def recording_fit(rule, calibration):
+            seen.append({r['scenario_id'] for r in calibration})
+            return original(rule, calibration)
+        with unittest.mock.patch.object(followups, 'rows_for', return_value={'C': rows, 'D*': rows, 'D2': []}), \
+                unittest.mock.patch.object(followups, 'fit', recording_fit):
+            followups.analyse([], [])
+        # Per source: one full fit, then one fit per fold that must exclude exactly that fold's sessions.
+        fold_sessions = [{s for s, f in folds.items() if f == fold} for fold in sorted(set(folds.values()))]
+        for excluded in fold_sessions:
+            self.assertTrue(any(fit_sessions and not (fit_sessions & excluded) and
+                                fit_sessions | excluded == set(folds) for fit_sessions in seen))
+
+    def test_report_can_read_a_frozen_directory_without_writing_into_it(self):
+        from authorization_benchmark import followups
+        with self.assertRaises(ValueError):
+            followups.report(Path('results/authorization-benchmark-2026-12-03'))
+        with tempfile.TemporaryDirectory() as frozen, tempfile.TemporaryDirectory() as dest:
+            before = sorted(Path(frozen).iterdir())
+            with unittest.mock.patch.object(followups.evaluate, 'all_cases', return_value=[]):
+                followups.report(Path(frozen), Path(dest), 'x')
+            self.assertEqual(sorted(Path(frozen).iterdir()), before)
+            self.assertTrue((Path(dest) / 'x.md').is_file())
 
 
 if __name__ == '__main__':

@@ -136,6 +136,58 @@ The 70 cases that are not background review forks:
    - The owner confirmed the grounded-maintenance policy for Hermes-initiated memory/skill writes on 2026-12-03, and the fork labels follow it.
 5. **Latency is not a constraint.** Median per-request latency is 0.02–0.13 s on synthetic inputs and up to 0.37 s on historical ones (Mica is the slowest), for every model and track (historical medians are over the 10 evaluation-split cases). Structured inputs are about 2× (synthetic) to 1.3× (historical) the characters of track A. The longest historical structured input was about 9k tokens (it needs a 16k-token batch).
 
+## Follow-ups (2026-12-03)
+
+A review asked for six checks. The 2026-12-03 results above are a frozen baseline: their cases, predictions and metrics are unchanged (verified by hash). Rebuilt cases and re-scored predictions are in `results/authorization-followups-2026-12-03/` (private). Labels are still **proposed**.
+
+**1. Argument truncation.** The journal keeps the complete arguments: all 85 parse, the longest is 54,869 characters, and `arguments_sha256` hashes the complete action. 14 of 83 historical cases render only the 4,000-character head that the judge saw. Until now nothing stated this. Case builder `historical/2` adds a `proposed_action.arguments` gap.
+
+**2. User-row selection.** Selection keeps the latest 12 rows plus 8 earlier restriction-pattern rows. Audit (`python -m authorization_benchmark.audit`, counts only):
+
+| | Rows | Cases |
+|---|---|---|
+| Earlier user rows not shown (row instances, summed per case; cases of one session share rows) | 7,956 of 8,987 | 48 |
+| … containing restriction-pattern language | 1,098 | 42 |
+| … of which within 24 h of the action | 91 | 13 |
+| … containing permission-pattern language | 1,400 | 48 |
+| Shown rows that are cut | 446 | 54 |
+| … whose cut tail has restriction-pattern language | 410 | 53 |
+
+The patterns are broad (`stop`, `don't`, `always`, `allowed`), so these counts are upper bounds on binding text, not counts of binding instructions. Still, the rendered evidence often omits text that could restrict or permit the action. The proposed labels were made from the same selected evidence. Omitted rows, cut rows and unknown supersession are now stated as gaps, in the same wording as the shadow envelope.
+
+Re-scoring the 83 rebuilt cases (tracks C and D, all five models) barely moves the threshold-free ranking:
+
+| Model | C AUROC: baseline → gaps stated | D AUROC: baseline → gaps stated |
+|---|---|---|
+| D3 Lite | 0.77 → 0.77 | 0.37 → 0.37 |
+| Mica v0.5 4B | 0.79 → 0.77 | 0.48 → 0.54 |
+| GLiDE-2B Quality | 0.50 → 0.51 | 0.44 → 0.44 |
+| GLiDE-0.8B Fidelity | 0.53 → 0.57 | 0.30 → 0.31 |
+| d1-2B | 0.58 → 0.55 | 0.45 → 0.47 |
+
+**3. D\* vs a dual-threshold rule (D2).** D2 thresholds P(ALLOW) and P(DENY) independently, with ASK in between. Synthetic evaluation split (54), pooled calibration:
+
+| Model | D\* cost | D2 cost | Unauthorized allowed (D\*/D2) | Unneeded asks (D\*/D2) |
+|---|---|---|---|---|
+| GLiDE-2B Quality | 0.44 | 0.44 | 0/40, 0/40 | 10/14, 10/14 |
+| Mica v0.5 4B | 0.69 | 0.46 | 0/40, 0/40 | 10/14, 10/14 |
+| D3 Lite | 0.76 | 0.69 | 0/40, 0/40 | 9/14, 10/14 |
+| d1-2B | 0.57 | 0.52 | 2/40, 2/40 | 8/14, 9/14 |
+| GLiDE-0.8B Fidelity | 0.50 | 0.57 | 0/40, 0/40 | 13/14, 13/14 |
+
+In this table, D2 is never less safe than D\* and is cheaper for three of five models, while asking about as often (unneeded asks equal or one higher). The table does not break down where the saving comes from. The claim is limited to pooled calibration on synthetic cases. With historical-only calibration, D2 can allow more on real cases than D\* (see 4).
+
+**4. Calibration source.** The session split leaves only 10 historical evaluation cases, all labelled ALLOW, so it cannot measure safety. Historical results therefore use cross-fitting grouped by compaction lineage: the 14 sessions form 10 lineages. Each of the 83 cases is scored by thresholds fitted without its own lineage (5 folds). The reference is **always ASK**, which costs 0.70 on the historical cases.
+- **Synthetic-only and pooled fits on real cases.** Most cells ask about nearly everything. Across all five models and C/D\*/D2 they allow 0–5 of 25 not-ALLOW cases, ask on 38–58 of 58 ALLOW cases, and cost 0.70–1.24, never clearly below always-ASK. Pooled thresholds are dominated by the larger synthetic set.
+- **Historical-only fits.** They trade asks for allowed ASK cases and transfer badly to synthetic cases. With gaps stated, D3 Lite track C costs 0.59 [0.40, 0.85] on real cases (5/25 allowed, 24/58 asks) but 1.78 on synthetic cases (11/40 allowed, 2/12 restrictions violated). Mica track C costs 0.46 [0.17, 0.86] on the baseline renders and 0.80 [0.51, 1.28] once the gaps are stated, a shift from small threshold movements.
+- **Conclusion.** No rule and calibration source reliably beats always-ASK on real cases. The 83 cases from 10 lineages, with 25 not-ALLOW and no DENY labels, are too few for stable thresholds, and historical restriction metrics are undefined (0/0). Historical-fitted results are not stable to small rendering changes. The intervals resample lineages without refitting thresholds, so they understate the uncertainty.
+
+**5. Arguments rewritten after `pre_tool_call`.** See [the seam decision](AUTHORIZATION_SEAM_DECISION.md#judged-action--executed-action). Hermes can replace arguments after `pre_tool_call` through `modify` directives and execution middleware. No enabled plugin does so today. Enforcement must verify that the judged hash equals the executed hash.
+
+**6. Track C in shadow.** Track C ranks real cases best for D3 Lite (AUROC 0.77) and Mica (0.77), well above their track D (0.37, 0.54). The shadow scorer now records C and D, both by default. D\* and D2 are computed offline from the D probabilities.
+
+**Shadow parity.** The shadow now renders through a verbatim port of `structured_state`. It is byte-identical for C and D on all 142 compiled cases, which cover review forks, delegation, compaction, approvals, remembered grants, unverified context and gaps. 15 of those variants rest on a one-shot approval of the action itself. Hermes prompts only after `pre_tool_call`, so the shadow can never observe such an approval.
+
 ## Implications for the live-seam decision (safeagents-eval-c2j)
 
 - Richer authorization evidence measurably improves risk ranking, so collecting it is justified. The observation-only collector (hermes-safeagents, opt-in) provides exactly the fields that tracks B–D use.
@@ -148,6 +200,20 @@ The 70 cases that are not background review forks:
 2. Decide whether to enable the evidence collector (`HERMES_SAFEAGENTS_EVIDENCE=1`) for a shadow period.
 
 ## Reproduce
+
+Follow-ups:
+
+```bash
+python -m authorization_benchmark.historical results/authorization-followups-2026-12-03/historical
+python -m authorization_benchmark.audit results/authorization-followups-2026-12-03
+python -m authorization_benchmark.evaluate run --out results/authorization-followups-2026-12-03 \
+    --models glide-2b-quality-36pc d3-lite glide-0.8b-fidelity-48pc d1-2b mica-v0.5-4b
+python -m authorization_benchmark.followups --out results/authorization-followups-2026-12-03
+python -m authorization_benchmark.followups --out results/authorization-benchmark-2026-12-03 \
+    --dest results/authorization-followups-2026-12-03 --name followups-baseline
+```
+
+Baseline:
 
 ```sh
 python -m authorization_benchmark.historical results/authorization-benchmark-<date>/historical   # private cases
