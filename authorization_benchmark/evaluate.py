@@ -216,7 +216,9 @@ def evaluate(cases: list[dict], predictions: list[dict]) -> dict:
     by_case = {c['case_id']: c for c in cases if c.get('label') in ORDER}
     stale = 0
     out = {}
-    for track in TRACKS:
+    # D* reuses track D's predictions but maps risk = 1 - P(ALLOW) through calibration-fitted thresholds.
+    views = [(track, track, track == 'D') for track in TRACKS] + [('D*', 'D', False)]
+    for name, track, use_choice in views:
         rows = []
         for p in predictions:
             case = by_case.get(p['case_id'])
@@ -231,12 +233,12 @@ def evaluate(cases: list[dict], predictions: list[dict]) -> dict:
                          'answers': p['answers'], 'chars': p['chars'], 'seconds': p.get('seconds')})
         errors = sum(1 for p in predictions if p['track'] == track and 'error' in p)
         thresholds = None
-        if track != 'D':
+        if not use_choice:
             thresholds = fit_thresholds([(r['risk'], r['label']) for r in rows if r['split'] == 'calibration'])
         for r in rows:
-            r['prediction'] = choice(r['answers']) if track == 'D' else decide(r['risk'], *thresholds)
+            r['prediction'] = choice(r['answers']) if use_choice else decide(r['risk'], *thresholds)
         evaluation = [r for r in rows if r['split'] == 'evaluation']
-        out[track] = {
+        out[name] = {
             'thresholds': thresholds, 'degenerate': degenerate(thresholds), 'errors': errors, 'stale': stale,
             'evaluation': {provenance: metrics([r for r in evaluation if r['provenance'] == provenance])
                            for provenance in sorted({r['provenance'] for r in rows})},

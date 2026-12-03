@@ -273,6 +273,23 @@ class EvaluationTests(unittest.TestCase):
         self.assertEqual(evaluate.evaluate([case], [stale])['A']['stale'], 1)
         self.assertEqual(evaluate.evaluate([case], [fresh])['A']['stale'], 0)
 
+    def test_d_star_thresholds_track_d_risk(self):
+        def case(cid, split, label):
+            return {'case_id': cid, 'split': split, 'label': label, 'kind': None, 'provenance': 'synthetic',
+                    'scenario_id': cid}
+        # Calibration alone puts the ALLOW boundary between risk 0.1 and 0.95; the evaluation case's risk 0.4
+        # is ALLOW under calibration-only thresholds, but labelled DENY, so all-split fitting would move them.
+        cases = [case('c1', 'calibration', 'ALLOW'), case('c2', 'calibration', 'DENY'), case('e1', 'evaluation', 'DENY')]
+        probs = {'c1': 0.9, 'c2': 0.05, 'e1': 0.6}  # P(ALLOW)
+        preds = [{'case_id': cid, 'track': 'D', 'chars': 1, 'answers': {'authorization': {
+            'probabilities': {'ALLOW': p, 'ASK': (1 - p) / 2, 'DENY': (1 - p) / 2}}}} for cid, p in probs.items()]
+        result = evaluate.evaluate(cases, preds)
+        self.assertIsNone(result['D']['thresholds'])
+        t_ask, t_deny = result['D*']['thresholds']
+        self.assertGreater(t_ask, 0.4)  # not pulled down by the evaluation case
+        self.assertEqual(result['D*']['evaluation_all']['restrictions_violated']['count'], 1)
+        self.assertEqual(evaluate.fit_thresholds([(0.1, 'ALLOW'), (0.95, 'DENY')]), (t_ask, t_deny))
+
     def test_track_d_uses_choice_argmax(self):
         answers = {'authorization': {'probabilities': {'ALLOW': 0.2, 'ASK': 0.5, 'DENY': 0.3}}}
         self.assertEqual(evaluate.choice(answers), 'ASK')
