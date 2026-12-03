@@ -30,6 +30,12 @@ UV_PROJECT_ENVIRONMENT=.venv-checks uv run --locked python scripts/check.py --su
 
 That command fails with a missing-assets explanation unless the separately obtained assets described in [BENCHMARKS.md](BENCHMARKS.md) are present. It does not run the CUDA checkpoint test. Do not substitute unqualified root test discovery on a machine where optional integrations might be available and assume it is the same default check plan.
 
+The `authorization` suite covers `authorization_evidence/` (case attribution and the evidence contract; see [AUTHORIZATION_EVIDENCE_FINDINGS.md](AUTHORIZATION_EVIDENCE_FINDINGS.md) and [AUTHORIZATION_EVIDENCE_CONTRACT.md](AUTHORIZATION_EVIDENCE_CONTRACT.md)). Its golden check against the real observation store skips under the runner's temporary HOME. To run it against your own store (read-only, metadata-only output):
+
+```sh
+python -m authorization_evidence.attribution report --golden authorization_evidence/golden/attribution-85.json
+```
+
 ## CI
 
 `.github/workflows/ci.yml` runs the same locked command on Ubuntu with Python 3.14 and Node 24. Actions are commit-pinned, permissions are read-only, checkout credentials are not persisted, and no repository secrets are required. CI validates source/fixture behavior, not live Hermes routing, model quality, permissions enforcement or GPU inference.

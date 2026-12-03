@@ -1,6 +1,7 @@
 # Exact publication allowlist. New files require deliberate review.
 # Exclusions do not delete or relocate local data.
 /*
+!/openspec
 !/.gitattributes
 !/.github/
 !/.gitignore
@@ -12,6 +13,7 @@
 !/REPORT.md
 !/THIRD_PARTY_NOTICES.md
 !/analyze.py
+!/authorization_evidence/
 !/dataset-provenance.json
 !/docs/
 !/gemini_run.py
@@ -38,8 +40,22 @@
 !/.github/workflows/
 
 /docs/*
+!/docs/AUTHORIZATION_EVIDENCE_CONTRACT.md
+!/docs/AUTHORIZATION_EVIDENCE_FINDINGS.md
 !/docs/BENCHMARKS.md
 !/docs/DEVELOPMENT.md
+
+/authorization_evidence/*
+!/authorization_evidence/__init__.py
+!/authorization_evidence/attribution.py
+!/authorization_evidence/authorization-evidence.v1.schema.json
+!/authorization_evidence/contract.py
+!/authorization_evidence/golden/
+!/authorization_evidence/test_attribution.py
+!/authorization_evidence/test_contract.py
+
+/authorization_evidence/golden/*
+!/authorization_evidence/golden/attribution-85.json
 
 /licenses/*
 !/licenses/SOURCES.json

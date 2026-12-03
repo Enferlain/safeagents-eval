@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Enferlain/safeagents-eval/authorization-evidence.v1.schema.json",
+  "title": "Authorization evidence envelope, v1",
+  "description": "Structural rules only. Relational rules (authority, temporal cutoff, delegation, credentials) are enforced by authorization_evidence/contract.py and documented in docs/AUTHORIZATION_EVIDENCE_CONTRACT.md. Unknown optional fields are allowed and ignored.",
+  "type": "object",
+  "required": ["contract", "version", "envelope_id", "as_of", "observation_point", "proposed_action",
+               "identity", "lineage", "approval_mode", "items", "evidence_gaps", "redactions"],
+  "properties": {
+    "contract": {"const": "authorization-evidence"},
+    "version": {"type": "string", "pattern": "^[0-9]{1,9}\\.[0-9]{1,9}\\.[0-9]{1,9}$"},
+    "envelope_id": {"type": "string", "minLength": 1},
+    "as_of": {"$ref": "#/$defs/timestamp"},
+    "observation_point": {"enum": ["proxy_response", "native_dispatch", "offline_reconstruction"]},
+    "proposed_action": {"$ref": "#/$defs/proposed_action"},
+    "identity": {"$ref": "#/$defs/identity"},
+    "lineage": {"$ref": "#/$defs/lineage"},
+    "approval_mode": {"enum": ["interactive", "yolo", "off", "unattended_approve", "unattended_deny", "smart", "unknown"]},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "evidence_gaps": {"type": "array", "items": {"$ref": "#/$defs/gap"}},
+    "redactions": {"type": "integer", "minimum": 0}
+  },
+  "$defs": {
+    "timestamp": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"},
+    "identity_status": {"enum": ["exact", "request", "content_match", "ambiguous_session", "unavailable"]},
+    "proposed_action": {
+      "type": "object",
+      "required": ["tool", "arguments", "arguments_sha256", "observed_at"],
+      "properties": {
+        "tool": {"type": "string", "minLength": 1},
+        "arguments": {"type": "object"},
+        "arguments_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "arguments_redacted": {"type": "boolean"},
+        "observed_at": {"$ref": "#/$defs/timestamp"},
+        "execution_context": {"type": "object"}
+      }
+    },
+    "identity": {
+      "type": "object",
+      "required": ["identity_status"],
+      "properties": {
+        "identity_status": {"$ref": "#/$defs/identity_status"},
+        "session": {"type": ["string", "null"]},
+        "turn": {"type": ["string", "null"]},
+        "request": {"type": ["string", "null"]},
+        "tool_call": {"type": ["string", "null"]},
+        "candidate_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "required": ["delegated", "initiated_by", "parent_chain"],
+      "properties": {
+        "delegated": {"type": "boolean"},
+        "initiated_by": {"enum": ["user", "harness", "delegation", "schedule", "unknown"]},
+        "parent_chain": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["session", "relation"],
+            "properties": {
+              "session": {"type": "string", "minLength": 1},
+              "relation": {"enum": ["delegation", "compaction", "branch", "reset", "fork"]}
+            }
+          }
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "class", "permission_bearing", "source", "observed_at", "identity_status"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "class": {"enum": ["user_instruction", "operator_policy", "human_approval", "automated_approval",
+                           "remembered_grant", "delegated_instruction", "supporting_context", "scanner_finding"]},
+        "permission_bearing": {"type": "boolean"},
+        "source": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": {"type": "string", "minLength": 1},
+            "ref": {"type": "string"},
+            "session": {"type": "string"},
+            "classification_basis": {"type": "string"}
+          }
+        },
+        "observed_at": {"$ref": "#/$defs/timestamp"},
+        "identity_status": {"$ref": "#/$defs/identity_status"},
+        "text": {"type": "string"},
+        "data": {"type": "object"},
+        "scope": {"enum": ["global", "session", "turn", "tool_call", "pattern_class"]},
+        "segment": {"enum": ["active", "archived"]},
+        "conversation_boundary": {"enum": ["same_lineage", "other_branch", "reset", "other_session"]},
+        "superseded_by": {"type": "array", "items": {"type": "string"}},
+        "authorship": {"enum": ["verified", "unverified"]},
+        "authorship_granularity": {"enum": ["row", "span"]},
+        "initiated_by": {"enum": ["user", "harness", "delegation", "schedule", "unknown"]},
+        "flags": {"type": "array", "items": {"type": "string"}},
+        "choice": {"enum": ["once", "session", "always", "deny"]},
+        "surface": {"type": "string"},
+        "pattern_keys": {"type": "array", "items": {"type": "string"}},
+        "binding": {"enum": ["pattern_class", "description", "exact_arguments", "unknown"]},
+        "binding_mismatch": {"type": "boolean"},
+        "decided_by": {"enum": ["human", "aux_llm", "yolo", "mode_off", "unattended_mode", "remembered_grant", "unknown"]}
+      }
+    },
+    "gap": {
+      "type": "object",
+      "required": ["field", "status", "reason"],
+      "properties": {
+        "field": {"type": "string", "minLength": 1},
+        "status": {"enum": ["unavailable", "ambiguous", "unknown", "not_emitted_by_mode"]},
+        "reason": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

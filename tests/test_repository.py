@@ -47,7 +47,7 @@ class RepositoryTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         plan = json.loads(result.stdout)
-        self.assertEqual(set(plan['default_suites']), {'core', 'trial', 'page', 'xaab', 'repository', 'ui'})
+        self.assertEqual(set(plan['default_suites']), {'core', 'authorization', 'trial', 'page', 'xaab', 'repository', 'ui'})
         self.assertNotIn('references', plan['default_suites'])
         self.assertNotIn('cuda', plan['default_suites'])
         self.assertTrue(all('run_model.py' not in argument and 'launch.sh' not in argument
@@ -69,6 +69,9 @@ class RepositoryTests(unittest.TestCase):
             'xaab/data/scenarios/secret.yaml', 'xaab/run-001/results.jsonl',
             'unreviewed-folder/private.txt', 'unexpected.py', 'trial/unreviewed.py',
             'docs/unreviewed.md', 'id_rsa', 'key.pem',
+            'authorization_evidence/unreviewed.py', 'authorization_evidence/golden/private.json',
+            'results/real-records-2026-12-03/case-recovery/index.jsonl',
+            'results/real-records-2026-12-03/authorization-evidence-report.md',
         ]
         included = [
             '.gitignore', '.gitattributes', 'README.md', 'LICENSE', 'NOTICE',
@@ -82,6 +85,11 @@ class RepositoryTests(unittest.TestCase):
             'trial/security-plugin/dashboard/plugin_api.py',
             'trial/security-plugin/dashboard/manifest.json',
             'trial/security-plugin/desktop/plugin.js', 'xaab/runner.py', 'xaab/README.md',
+            'authorization_evidence/attribution.py', 'authorization_evidence/contract.py',
+            'authorization_evidence/authorization-evidence.v1.schema.json',
+            'authorization_evidence/golden/attribution-85.json',
+            'docs/AUTHORIZATION_EVIDENCE_CONTRACT.md', 'docs/AUTHORIZATION_EVIDENCE_FINDINGS.md',
+            'openspec/changes/authorization-evidence-contract/proposal.md',
         ]
         with tempfile.TemporaryDirectory() as directory:
             temporary = Path(directory)

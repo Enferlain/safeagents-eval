@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_SUITES = ('core', 'trial', 'page', 'xaab', 'repository', 'ui')
+DEFAULT_SUITES = ('core', 'authorization', 'trial', 'page', 'xaab', 'repository', 'ui')
 
 
 def commands():
@@ -18,6 +18,8 @@ def commands():
     return {
         'core': [python, '-m', 'unittest', '-v', 'test_metrics', 'test_reporting',
                  'test_intern.CalibrationTests', 'test_intern.ForwardTests', 'test_intern.PipelineTests'],
+        'authorization': [python, '-m', 'unittest', 'discover', '-s', 'authorization_evidence', '-t', '.',
+                          '-p', 'test_*.py', '-v'],
         'trial': [python, '-m', 'unittest', 'discover', '-s', 'trial', '-p', 'test_*.py', '-v'],
         'page': [python, '-m', 'unittest', 'discover', '-s', 'page', '-p', 'test_*.py', '-v'],
         'xaab': [python, '-m', 'unittest', 'discover', '-s', 'xaab', '-p', 'test_*.py', '-v'],

@@ -4,6 +4,10 @@ All notable changes are recorded here. This project follows the [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+
+- Authorization evidence Phase 0 and contract v1 (OpenSpec change `authorization-evidence-contract`). [Verified integration findings](docs/AUTHORIZATION_EVIDENCE_FINDINGS.md) correct the 2026-12-03 investigation report: the proxy judges before Hermes's `pre_tool_call`; historical attribution was 76/1/5/3 via a ±3 s time window, not an interval join; the documented +0.5 s Tier-1 tolerance binds the next request; 13/85 corpus cases are background memory/skill reviews whose Hermes-authored role=user prompt the judge read as the user's. New `authorization_evidence/` package: a causal per-session case attribution with an identifier-free golden (76 exact / 7 request / 2 unavailable) and a read-only report CLI; the [evidence contract](docs/AUTHORIZATION_EVIDENCE_CONTRACT.md) v1 JSON Schema plus a stdlib validator enforcing authority classes, user authorship, supersession, approval binding grain, absence-is-not-approval, delegation without inherited authority, temporal cutoff, explicit gaps and credential redaction. New `authorization` suite in `scripts/check.py` (data-free; the real-store golden check runs only where the private store exists). No enforcement, judge, threshold, proxy or plugin behaviour changed.
+
 ### Changed
 
 - Repository split: the security plugin now lives in `Enferlain/hermes-safeagents` (extracted at `pre-split-baseline`, history preserved; plugin identity renamed from `local-agent-security`). XAAB/comparison policy reads point at the plugin's canonical `judge_adapter.py` instead of the duplicated `trial/` copy; runtime state (observation store, journals, `.venv-trial`) deliberately still resolves in this checkout until the state-relocation step, and the duplicated trial plugin sources stay until the eval cleanup step.
