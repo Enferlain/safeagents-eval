@@ -12,7 +12,7 @@ dependencies = [
   "httpx==0.28.1",
   "Jinja2==3.1.6",
   "PyYAML==6.0.3",
-  "safeagents @ git+https://github.com/huggingface/safeagents@2a178aacb74fe386667956d825fed49453823f70",
+  "safeagents @ git+https://github.com/huggingface/safeagents@be292e11965d866756029c875be31fcceef04be4",
 ]
 
 [tool.uv]
