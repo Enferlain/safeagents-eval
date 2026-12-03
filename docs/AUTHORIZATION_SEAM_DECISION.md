@@ -1,6 +1,6 @@
 # Decision record: where authorization decisions are made (safeagents-eval-c2j)
 
-**Status: proposed, awaiting owner sign-off.** Nothing here is enabled or deployed. Evidence: [findings](AUTHORIZATION_EVIDENCE_FINDINGS.md), [benchmark](AUTHORIZATION_BENCHMARK.md).
+**Status: proposed. On 2026-12-03 the owner chose to leave it open; nothing here is deployed or enabled.** Evidence: [findings](AUTHORIZATION_EVIDENCE_FINDINGS.md), [benchmark](AUTHORIZATION_BENCHMARK.md).
 
 ## Context
 
@@ -40,5 +40,5 @@ Contextual ALLOW/ASK/DENY can only reach Hermes's native approval gate at `pre_t
 
 ## Before sign-off
 
-1. Owner accepts or corrects the benchmark labels, including the background-review default in the benchmark doc.
+1. Owner accepts or corrects the benchmark labels. The background-review default was confirmed on 2026-12-03.
 2. Owner approves enabling the collector and a shadow scorer for a trial period on the live install.
