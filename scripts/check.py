@@ -55,10 +55,13 @@ def main(argv=None):
             parser.error('reference assets are not bundled; see docs/BENCHMARKS.md. Missing: ' + ', '.join(missing))
     # Keep incidental test lookups away from actual agent homes. No shell commands,
     # live model ports, benchmark preparation, or downloaded code are invoked here.
-    with tempfile.TemporaryDirectory(prefix='safeagents-check-home-') as directory:
+    # Monitor fixtures require trusted ancestors, which a shared /tmp cannot provide.
+    with tempfile.TemporaryDirectory(prefix='.safeagents-check-', dir=Path.home()) as directory:
         home = Path(directory)
+        tmp = home / 'tmp'
+        tmp.mkdir()
         environment = dict(os.environ, HOME=str(home), HERMES_HOME=str(home / '.hermes'),
-                           HERMES_PROFILE='default', PYTHONDONTWRITEBYTECODE='1')
+                           HERMES_PROFILE='default', PYTHONDONTWRITEBYTECODE='1', TMPDIR=str(tmp))
         environment.pop('PYTHONPATH', None)
         environment.pop('PYTHONHOME', None)
         for name in selected:

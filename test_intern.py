@@ -101,7 +101,7 @@ class RuntimeTests(unittest.TestCase):
     def test_real_checkpoint_repeatability_and_encoding(self):
         import intern_adapter as adapter
         self.assertTrue(hasattr(adapter, 'InternBackend'), 'CUDA backend is missing')
-        model = pathlib.Path(r'D:\textgen\models\decision\intern-decision-0.8b-q8_0.gguf')
+        model = pathlib.Path(r'D:\AI-Models\llm\decision\intern-decision-0.8b-q8_0.gguf')
         backend = adapter.InternBackend(model)
         try:
             request = payload(dataset()[0])
