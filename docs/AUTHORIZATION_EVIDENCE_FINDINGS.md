@@ -2,7 +2,7 @@
 
 Verified 2026-12-03 against installed Hermes (upstream `d29f6663`, `/nix/store/il9a05d30…-hermes-agent-0.0.0/lib/python3.14/site-packages`), SafeAgents pin `be292e1` (`trial/upstream/src/safeagents`), hermes-safeagents `6ad978a`, and read-only queries of the private observation store and `~/.hermes/state.db`. Paths below are relative to those trees. Re-verify line numbers after a pin bump; the behaviours are the durable part.
 
-This record checks the runtime investigation in `results/real-records-2026-12-03/authorization-evidence-report.md` (private, not published). Change: [`openspec/changes/authorization-evidence-contract`](../openspec/changes/authorization-evidence-contract/). Contract: [AUTHORIZATION_EVIDENCE_CONTRACT.md](AUTHORIZATION_EVIDENCE_CONTRACT.md).
+This record checks the runtime investigation in `results/real-records-2026-12-03/authorization-evidence-report.md` (private, not published). Change: [`openspec/changes/authorization-evidence-contract`](../openspec/changes/authorization-evidence-contract/). Contract: [AUTHORIZATION_EVIDENCE_CONTRACT.md](AUTHORIZATION_EVIDENCE_CONTRACT.md). Offline results: [AUTHORIZATION_BENCHMARK.md](AUTHORIZATION_BENCHMARK.md).
 
 ## Summary
 

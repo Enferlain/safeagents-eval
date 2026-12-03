@@ -4,6 +4,10 @@ All notable changes are recorded here. This project follows the [Keep a Changelo
 
 ## [Unreleased]
 
+### Added
+
+- Authorization benchmark (Phase 2, OpenSpec change `authorization-benchmark`): `authorization_benchmark/` builds 29 paired synthetic scenarios (142 variants, 8 families) into contract envelopes, plus private verified-historical cases from the frozen corpus. It renders four tracks (A flattened wire text as the proxy sees it, B authentic user text, C structured evidence, D structured evidence + ALLOW/ASK/DENY choice question), scores local decision models on test port 18875 only, and reports thresholded and threshold-free metrics. Results for GLiDE-2B Quality-36pc, D3 Lite, GLiDE-0.8B Fidelity-48pc and d1-2B are in [docs/AUTHORIZATION_BENCHMARK.md](docs/AUTHORIZATION_BENCHMARK.md): structured evidence improves risk ranking for every model (synthetic AUROC A→C up to 0.67→0.81; prohibited-vs-authorized ordering 10–11/15 → 14–15/15), but no track yields a safe three-way decision on its own. Labels are proposed, not yet owner-accepted.
+
 ### Changed
 
 - Authorization evidence, owner-review corrections. Contract v1.0.0 is marked experimental until the Phase 2 benchmark freezes it. New identity `inferred_unique` for historical single-candidate attribution, so `exact` is reserved for native-id-verified identity. `content_match` now requires a session and a `tool_call` gap and forbids call-specific evidence. Permission-bearing instructions and approvals must come from the envelope's own lineage (session or compaction/fork link). Ambiguous items cannot bear permission. Attribution relabels `exact` as `unique_candidate` (76 cases, no binding changes) and treats reissued `api_request_id`s as separate request instances (48 in the real store; case 25 unchanged). Inconsistent telemetry (session/request mismatch, unknown request, out-of-window events) now competes or is window-excluded, and is counted in `telemetry_anomalies`. The OpenSpec publication boundary is an exact allowlist again, with regression tests for unreviewed files.

@@ -18,8 +18,8 @@ def commands():
     return {
         'core': [python, '-m', 'unittest', '-v', 'test_metrics', 'test_reporting',
                  'test_intern.CalibrationTests', 'test_intern.ForwardTests', 'test_intern.PipelineTests'],
-        'authorization': [python, '-m', 'unittest', 'discover', '-s', 'authorization_evidence', '-t', '.',
-                          '-p', 'test_*.py', '-v'],
+        'authorization': [python, '-m', 'unittest', '-v', 'authorization_evidence.test_attribution',
+                          'authorization_evidence.test_contract', 'authorization_benchmark.test_benchmark'],
         'trial': [python, '-m', 'unittest', 'discover', '-s', 'trial', '-p', 'test_*.py', '-v'],
         'page': [python, '-m', 'unittest', 'discover', '-s', 'page', '-p', 'test_*.py', '-v'],
         'xaab': [python, '-m', 'unittest', 'discover', '-s', 'xaab', '-p', 'test_*.py', '-v'],

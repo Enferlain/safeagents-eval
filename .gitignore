@@ -14,6 +14,7 @@
 !/THIRD_PARTY_NOTICES.md
 !/analyze.py
 !/authorization_evidence/
+!/authorization_benchmark/
 !/dataset-provenance.json
 !/docs/
 !/gemini_run.py
@@ -40,6 +41,7 @@
 !/.github/workflows/
 
 /docs/*
+!/docs/AUTHORIZATION_BENCHMARK.md
 !/docs/AUTHORIZATION_EVIDENCE_CONTRACT.md
 !/docs/AUTHORIZATION_EVIDENCE_FINDINGS.md
 !/docs/BENCHMARKS.md
@@ -75,6 +77,19 @@
 /openspec/changes/archive/design.md
 /openspec/changes/archive/tasks.md
 /openspec/changes/archive/specs/
+
+/authorization_benchmark/*
+!/authorization_benchmark/__init__.py
+!/authorization_benchmark/evaluate.py
+!/authorization_benchmark/historical.py
+!/authorization_benchmark/render.py
+!/authorization_benchmark/runtime.py
+!/authorization_benchmark/scenarios.py
+!/authorization_benchmark/scenarios/
+!/authorization_benchmark/test_benchmark.py
+
+/authorization_benchmark/scenarios/*
+!/authorization_benchmark/scenarios/*.json
 
 /authorization_evidence/*
 !/authorization_evidence/__init__.py
