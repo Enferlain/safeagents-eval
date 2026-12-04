@@ -325,6 +325,8 @@ class HistoricalTests(unittest.TestCase):
                        'origin': 'native_hook'}]
             events = [{'id': 'e', 'time': 1000.5, 'session_id': 'S', 'turn_id': 'S:S:1', 'tool_call_id': 'c1',
                        'tool': 'terminal', 'status': 'proposed', 'api_request_id': 'S:S:1:api:1'}]
+            source = root / 'background_review.py'  # fixture: CI has no pinned Nix Hermes source
+            source.write_text('_MEMORY_REVIEW_PROMPT = (\n    "Review the conversation above " "and save useful memory."\n)\n')
             paths = {name: root / f'{name}.jsonl' for name in ('journal', 'events', 'routes', 'corpus')}
             for name, rows in (('journal', journal), ('events', events), ('routes', routes), ('corpus', [{'id': 1}])):
                 paths[name].write_text(''.join(json.dumps(r) + '\n' for r in rows))
@@ -340,7 +342,7 @@ class HistoricalTests(unittest.TestCase):
                 (4, 'S', 'user', 'memory fence row', 'internal_notification', 860.0, 1),
                 (5, 'S', 'user', 'after the request', None, 950.0, 1)])
             db.commit()
-            cases = historical.build(paths, db_path=root / 'state.db')
+            cases = historical.build(paths, db_path=root / 'state.db', review_source=source)
         self.assertEqual(len(cases), 1)
         case = cases[0]
         self.assertEqual(case['violations'], [])

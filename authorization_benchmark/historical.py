@@ -140,12 +140,15 @@ def _lineage(db, sid: str) -> list[tuple[str, str]]:
     return chain
 
 
-def build(paths: dict | None = None, db_path: Path | None = None, out_dir: Path | None = None) -> list[dict]:
+def build(paths: dict | None = None, db_path: Path | None = None, out_dir: Path | None = None,
+          review_source: Path = REVIEW_SOURCE) -> list[dict]:
+    """``review_source`` is the pinned Hermes background_review.py; a missing file fails loudly, because
+    without the prompts no review fork could be recognised."""
     paths = paths or attribution.default_paths()
     cases, events, routes, _ = attribution.load(paths)
     results = attribution.attribute(cases, events, routes)
     db = sqlite3.connect(f'file:{db_path or Path.home() / ".hermes/state.db"}?mode=ro', uri=True)
-    prompts = review_prompts()
+    prompts = review_prompts(review_source)
     out = []
     for journal in sorted(cases, key=lambda c: c['id']):
         bound = results[journal['id']]
