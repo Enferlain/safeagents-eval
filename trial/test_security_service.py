@@ -4,12 +4,13 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent
-PYTHON = '/nix/store/ak6rvbv8nzzxdsac1rhkp58vmjy6f86j-hermes-agent-env/bin/python3.14'
+PYTHON = sys.executable  # never a machine-specific path: CI has no Nix store
 
 
 def load(name, path):
